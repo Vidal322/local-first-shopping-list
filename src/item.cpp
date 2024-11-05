@@ -8,8 +8,8 @@
 class Item {
 
     public:
-        Item(std::string name) {
-            this->name = name;
+        Item(std::string&& name) {
+            this->name = std::move(name);
         }
 
         std::string getName() {

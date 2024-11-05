@@ -15,8 +15,8 @@ class ShoppingCart {
         }
 
         // Constructor with a set of items
-        ShoppingCart(const AddWinSet<Item*>& items) {
-            this->items = items;
+        ShoppingCart(AddWinSet<Item*>&& items) {
+            this->items = std::move(items);
         }
 
 
@@ -32,8 +32,12 @@ class ShoppingCart {
             this->items.merge(other);
         }
 
-        void addItem(Item* item) {
-            this->items.add(item);
+        // void addItem(Item* item) {
+        //     this->items.add(item);
+        // }
+
+        void addItem(Item*&& item) {
+            items.add(std::move(item));
         }
 
         void removeItem(Item* item) {

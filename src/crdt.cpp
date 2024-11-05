@@ -14,10 +14,16 @@ class AddWinSet {
 public:
 
     // Adds an element with a unique timestamp
-    void add(const T& value) {
-        Element<T> element = {value};
-        elements.insert(element);
+    void add(T&& value) {
+        Element<T> element(std::move(value));
+        elements.insert(std::move(element));
     }
+
+    // // Adds an element with a unique timestamp
+    // void add(const T& value) {
+    //     Element<T> element = {value};
+    //     elements.insert(element);
+    // }
 
     // Finds all elements with the given value and adds their ids to the removedIds set
     void rmv(const T& value) {
