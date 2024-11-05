@@ -15,7 +15,6 @@ int main() {
 
     cart.removeItem(&item2);
     cart.addItem(&item2);
-
     cart.printItems();
 
     return 0;

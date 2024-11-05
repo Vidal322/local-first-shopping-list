@@ -1,9 +1,10 @@
 #ifndef ADD_WIN_SET
 #define ADD_WIN_SET
 
-#include <set>
+#include <unordered_set>
 #include <iterator>
 #include <algorithm>
+#include <string>
 #include "crdtElement.cpp"
 
 
@@ -18,55 +19,47 @@ public:
         elements.insert(element);
     }
 
-    // Checks if the element exists,
-    // if it does, add it to the removedElements set
+    // Finds all elements with the given value and adds their ids to the removedIds set
     void rmv(const T& value) {
-        auto it = std::find_if(elements.begin(), elements.end(), [value](const Element<T>& elem) {
-            return elem.value == value;
-        });
-        if (it != elements.end()) {
-            removedElements.insert({value});
+        for (auto it = elements.begin(); it != elements.end(); it++) {
+            if (it->value == value) {
+                removedIds.insert(it->id);
+            }
         }
-
     }
     
     // Merge with another AddWinSet
     void merge(const AddWinSet<T>& other) {
         elements.insert(other.elements.begin(), other.elements.end());
-        removedElements.insert(other.removedElements.begin(), other.removedElements.end());
+        removedIds.insert(other.removedIds.begin(), other.removedIds.end());
     }
 
-    // Check if an element exists in the Elements set and doesn't in the removedElements set
+    // Checks if there is an element in the elemnts set with the given value
+    // and if the element is not in the removedIds set
     bool contains(const T& value) const {
-        bool exists = std::find_if(elements.begin(), elements.end(), [value](const Element<T>& elem) {
-            return elem.value == value;
-        }) != elements.end();
-
-        bool removed = std::find_if(removedElements.begin(), removedElements.end(), [value](const Element<T>& elem) {
-            return elem.value == value;
-        }) != removedElements.end();
-
-        return exists && !removed;
+        for (const Element<T>& elem : elements) {
+            if(elem.value == value) {
+                if (removedIds.find(elem.id) == removedIds.end())
+                    return true;
+            }
+        }
+        return false;
     }
 
 
     // Print the elements in the set
     void display() const {
         std::cout << "{ ";
-        for (const auto& elem : elements) {
-        bool removed = std::find_if(removedElements.begin(), removedElements.end(), [elem](const Element<T>& e) {
-            return e.value == elem.value;
-        }) != removedElements.end();
-            if (!removed) {
+        for (const Element<T>& elem : elements) {
+            if (removedIds.find(elem.id) == removedIds.end())
                 std::cout << elem.value->toString() << " ";
             }
-        }
         std::cout << "}" << std::endl;
     }   
 
 private:
-    std::set<Element<T>> elements; // stores unique elements with timestamps
-    std::set<Element<T>> removedElements; // stores removed elements with timestamps
+    std::unordered_set<Element<T>> elements; // stores unique elements with timestamps
+    std::unordered_set<std::string> removedIds; // stores ids of removed elements (adds that were removed)
 };
 
 // int main() {

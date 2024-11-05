@@ -20,26 +20,8 @@ class Item {
             return this->name;
         }
 
-        int getTargetQuantity() {
-            return this->targetQuantity;
-        }
-        
-        void setTargetQuantity(int targetQuantity) {
-            this->targetQuantity = targetQuantity;
-        }
-
-        void decrementTargetQuantity(int amount) {
-            this->targetQuantity -= amount;
-        }
-
-        void incrementTargetQuantity(int amount) {
-            this->targetQuantity += amount;
-        }
-
-
     private:
         std::string name;
-        int targetQuantity; // target quantity that decreases as items are acquired
 
 };
 
