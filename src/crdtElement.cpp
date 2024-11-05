@@ -28,6 +28,21 @@ public:
         return timestamp < other.timestamp;
     }
 
+    // Overload == operator to allow Element to be used in a std::set
+    bool operator==(const Element& other) const {
+        return id == other.id;
+    }
+
 };
+
+    // Specialize std::hash for Element<T>
+    namespace std {
+        template <typename T>
+        struct hash<Element<T>> {
+            size_t operator()(const Element<T>& elem) const {
+                return hash<string>()(elem.id); // Hash based on the unique ID
+            }
+        };
+    }
 
 #endif
