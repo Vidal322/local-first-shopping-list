@@ -12,6 +12,14 @@ class AddWinSet { //Unique identifier for each element necessário??? Como é qu
     
 public:
 
+    std::set<Element<T>> getElements(){
+        return elements;
+    }
+
+    std::set<Element<T>> getRemovedElements(){
+        return removedElements;
+    }
+
     // Adds an element with a unique timestamp
     void add(const T& value) {
         Element<T> element = {value};

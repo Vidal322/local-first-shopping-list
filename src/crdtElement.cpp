@@ -8,9 +8,18 @@ template <typename T>
 class Element { 
 
 public:
-    T value;
-    std::chrono::time_point<std::chrono::system_clock> timestamp;
-    std::string id; // Unique identifier for each element
+
+    T getValue(){
+        return value;
+    }
+    std::chrono::time_point<std::chrono::system_clock> getTimestamp(){
+        return timestamp;
+    }
+
+    std::string getId(){
+        return id;
+    }
+
     
     Element(const T& val)
         : value(val), timestamp(
@@ -28,6 +37,23 @@ public:
         return timestamp < other.timestamp;
     }
 
+    static std::chrono::time_point<std::chrono::system_clock> string_to_time_point(const std::string& str) {
+        long long nanoseconds = std::stoll(str); 
+        return std::chrono::time_point<std::chrono::system_clock>(std::chrono::nanoseconds(nanoseconds));
+    }
+
+    static std::string time_point_to_string(const std::chrono::time_point<std::chrono::system_clock>& tp) {
+        
+        auto duration = tp.time_since_epoch();
+        auto nanoseconds = std::chrono::duration_cast<std::chrono::nanoseconds>(duration).count();
+
+        return std::to_string(nanoseconds);
+    }
+
+private:
+    T value;
+    std::chrono::time_point<std::chrono::system_clock> timestamp;
+    std::string id; // Unique identifier for each element
 };
 
 #endif
