@@ -9,7 +9,7 @@
 
 
 template <typename T>
-class AddWinSet { //Unique identifier for each element necessário??? Como é que o criamos?
+class AddWinSet {
     
 public:
 
@@ -22,8 +22,8 @@ public:
     // Finds all elements with the given value and adds their ids to the removedIds set
     void rmv(const T& value) {
         for (auto it = elements.begin(); it != elements.end(); it++) {
-            if (it->value == value) {
-                removedIds.insert(it->id);
+            if (it->getValue() == value) {
+                removedIds.insert(it->getId());
             }
         }
     }
@@ -38,8 +38,8 @@ public:
     // and if the element is not in the removedIds set
     bool contains(const T& value) const {
         for (const Element<T>& elem : elements) {
-            if(elem.value == value) {
-                if (removedIds.find(elem.id) == removedIds.end())
+            if(elem.getValue() == value) {
+                if (removedIds.find(elem.getId()) == removedIds.end())
                     return true;
             }
         }
@@ -47,12 +47,12 @@ public:
     }
 
 
-    // Print the elements in the set
+    // Print the elements in the set   // TODO: Havemos de precisar de um toString() para depois mandar no ZMQ
     void display() const {
         std::cout << "{ ";
         for (const Element<T>& elem : elements) {
-            if (removedIds.find(elem.id) == removedIds.end())
-                std::cout << elem.value->toString() << " ";
+            if (removedIds.find(elem.getId()) == removedIds.end())
+                std::cout << elem.getValue()->toString() << " ";
             }
         std::cout << "}" << std::endl;
     }   
@@ -61,27 +61,5 @@ private:
     std::unordered_set<Element<T>> elements; // stores unique elements with timestamps
     std::unordered_set<std::string> removedIds; // stores ids of removed elements (adds that were removed)
 };
-
-// int main() {
-//     AddWinSet<std::string> replica1;
-//     replica1.add("apple"); 
-//     replica1.add("banana");// { banana }
-//     replica1.rmv("apple");
-//     std::cout << "Replica 1 contents: " << std::endl;
-//     replica1.display(); 
-
-//     AddWinSet<std::string> replica2;
-//     replica2.add("cherry"); // { cherry }
-//     std::cout << "Replica 2 contents:" << std::endl;
-//     replica2.display(); 
-//     std::cout << "\n";
-
-//     std::cout << "Merged Content: " << std::endl;
-//     replica2.merge(replica1);
-//     replica2.display(); // { banana cherry }
-
-
-//     return 0;
-// }
 
 #endif

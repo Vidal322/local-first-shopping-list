@@ -9,8 +9,27 @@
 class ShoppingCart {
 
     public:
+        // Default constructor
         ShoppingCart() {
             this->items = {};
+        }
+
+        // Constructor with a set of items
+        ShoppingCart(const AddWinSet<Item*>& items) {
+            this->items = items;
+        }
+
+
+        void setItems(AddWinSet<Item*> items) {
+            this->items = items;
+        }
+
+        AddWinSet<Item*> getItems() {
+            return this->items;
+        }
+
+        void merge(const AddWinSet<Item*>& other) { // TODO: merge should be with a ShoppingCart? Or is it ok like this?
+            this->items.merge(other);
         }
 
         void addItem(Item* item) {
@@ -24,7 +43,6 @@ class ShoppingCart {
         void printItems() {
             std::cout << " Shopping Cart Items " << std::endl;
             items.display();
- 
         }
 
     private:

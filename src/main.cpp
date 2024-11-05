@@ -14,7 +14,16 @@ int main() {
     cart.printItems();
 
     cart.removeItem(&item2);
-    cart.addItem(&item2);
+    cart.printItems();
+
+    ShoppingCart cart2;
+    Item item4("Item 4");
+    Item item5("Item 5");
+
+    cart2.addItem(&item4);
+    cart2.addItem(&item5);
+
+    cart.merge(cart2.getItems());
     cart.printItems();
 
     return 0;

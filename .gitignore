@@ -18,4 +18,5 @@ CMakeLists.txt
 *.swp
 *~
 .vscode/
-bin/ 
+bin/
+obj/
