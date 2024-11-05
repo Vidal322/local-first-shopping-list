@@ -1,0 +1,33 @@
+#ifndef CRDT_ELEMENT
+#define CRDT_ELEMENT
+#include <iostream>
+#include <chrono>
+#include <string>
+
+template <typename T>  
+class Element { 
+
+public:
+    T value;
+    std::chrono::time_point<std::chrono::system_clock> timestamp;
+    std::string id; // Unique identifier for each element
+    
+    Element(const T& val)
+        : value(val), timestamp(
+            std::chrono::system_clock::now()),
+            id(generateUniqueId()) {}
+
+    // Generate a unique ID for each element
+    static std::string generateUniqueId() {
+        static int counter = 0; // Incremental counter for uniqueness
+        return std::to_string(std::chrono::system_clock::now().time_since_epoch().count()) + "_" + std::to_string(counter++); // TODO: Gerar numero aleatório com has com um numero proprio do cliente e do item
+    }
+
+    // Overload < operator to allow Element to be used in a std::set
+    bool operator<(const Element& other) const {
+        return timestamp < other.timestamp;
+    }
+
+};
+
+#endif
