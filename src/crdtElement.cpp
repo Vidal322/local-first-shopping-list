@@ -9,8 +9,13 @@ class Element {
 
 public:
 
-    Element(const T& val)
-        :   value(val), timestamp(
+    // Element(const T& val)
+    //     :   value(val), timestamp(
+    //         std::chrono::system_clock::now()),
+    //         id(generateUniqueId()) {}
+    
+    Element(T&& val)
+        :   value(std::move(val)), timestamp(
             std::chrono::system_clock::now()),
             id(generateUniqueId()) {}
 
