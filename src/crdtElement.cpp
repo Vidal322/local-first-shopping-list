@@ -9,14 +9,14 @@ class Element {
 
 public:
 
-    T getValue(){
+    T getValue() const{
         return value;
     }
-    std::chrono::time_point<std::chrono::system_clock> getTimestamp(){
+    std::chrono::time_point<std::chrono::system_clock> getTimestamp() const{
         return timestamp;
     }
 
-    std::string getId(){
+    std::string getId() const{
         return id;
     }
 
@@ -25,6 +25,12 @@ public:
         : value(val), timestamp(
             std::chrono::system_clock::now()),
             id(generateUniqueId()) {}
+
+    Element(const T& val, const std::chrono::time_point<std::chrono::system_clock>& ts, const std::string& id){
+        value = val;
+        timestamp = ts;
+        this->id = id;
+    }
 
     // Generate a unique ID for each element
     static std::string generateUniqueId() {

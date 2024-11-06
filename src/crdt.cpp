@@ -21,16 +21,29 @@ public:
     }
 
     // Adds an element with a unique timestamp
-    void add(const T& value) {
+    void addElement(const T& value) {
         Element<T> element = {value};
         elements.insert(element);
+    }
+
+    void addElement(const Element<T>& element) {
+        elements.insert(element);
+    }
+
+    void addRemovedElement(const T& value) {
+        Element<T> element = {value};
+        removedElements.insert(element);
+    }
+
+    void addRemovedElement(const Element<T>& element) {
+        removedElements.insert(element);
     }
 
     // Checks if the element exists,
     // if it does, add it to the removedElements set
     void rmv(const T& value) {
         auto it = std::find_if(elements.begin(), elements.end(), [value](const Element<T>& elem) {
-            return elem.value == value;
+            return elem.getValue() == value;
         });
         if (it != elements.end()) {
             removedElements.insert({value});
@@ -47,11 +60,11 @@ public:
     // Check if an element exists in the Elements set and doesn't in the removedElements set
     bool contains(const T& value) const {
         bool exists = std::find_if(elements.begin(), elements.end(), [value](const Element<T>& elem) {
-            return elem.value == value;
+            return elem.getValue() == value;
         }) != elements.end();
 
         bool removed = std::find_if(removedElements.begin(), removedElements.end(), [value](const Element<T>& elem) {
-            return elem.value == value;
+            return elem.getValue() == value;
         }) != removedElements.end();
 
         return exists && !removed;
@@ -63,10 +76,10 @@ public:
         std::cout << "{ ";
         for (const auto& elem : elements) {
         bool removed = std::find_if(removedElements.begin(), removedElements.end(), [elem](const Element<T>& e) {
-            return e.value == elem.value;
+            return e.getValue() == elem.getValue();
         }) != removedElements.end();
             if (!removed) {
-                std::cout << elem.value->toString() << " ";
+                std::cout << elem.getValue()->toString() << " ";
             }
         }
         std::cout << "}" << std::endl;
