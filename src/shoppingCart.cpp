@@ -16,7 +16,7 @@ class ShoppingCart {
         // Default constructor
         ShoppingCart() {
             this->id = generateUniqueId();
-            this->items = {};
+            this->items = AddWinSet<Item*>();
         }
         
         ShoppingCart(AddWinSet<Item*>&& items) {

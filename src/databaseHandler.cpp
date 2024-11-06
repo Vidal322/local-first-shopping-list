@@ -24,8 +24,8 @@ public:
         }
         file << "\x1F";
         file << "removedElements:\n";
-        for(auto item: cart.getItems().getRemovedElements()){
-            file << item.getId() << "," << Element<Item*>::time_point_to_string(item.getTimestamp()) << "," << item.getValue()->toString() << "\n";
+        for(auto itemID: cart.getItems().getRemovedIds()){
+            file << itemID << "\n";
         }
     }
 
@@ -49,18 +49,18 @@ public:
                 std::istringstream iss(line);
                 std::string id, timestamp, value;
                 if (std::getline(iss, id, ',') && std::getline(iss, timestamp, ',') && std::getline(iss, value)) {
-                    Item* item = new Item(value); // Assuming Item has a constructor that takes a string
-                    Element<Item*> element(item, Element<Item*>::string_to_time_point(timestamp), id);
-                    items.addElement(element);
+                    Item* item = new Item(std::move(value)); // Assuming Item has a constructor that takes a string
+                    Element<Item*> element(std::move(item), Element<Item*>::string_to_time_point(std::move(timestamp)), id);
+                    items.addElement(std::move(element));
                 }
             } else {
                 if (line == "removedElements:") continue;
                 std::istringstream iss(line);
                 std::string id, timestamp, value;
                 if (std::getline(iss, id, ',') && std::getline(iss, timestamp, ',') && std::getline(iss, value)) {
-                    Item* item = new Item(value); // Assuming Item has a constructor that takes a string
-                    Element<Item*> element(item, Element<Item*>::string_to_time_point(timestamp), id);
-                    items.addRemovedElement(element);
+                    Item* item = new Item(std::move(value)); // Assuming Item has a constructor that takes a string
+                    Element<Item*> element(std::move(item), Element<Item*>::string_to_time_point(std::move(timestamp)), id);
+                    items.addRemovedElement(std::move(element));
                 }
             }
         }

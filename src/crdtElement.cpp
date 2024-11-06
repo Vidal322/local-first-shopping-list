@@ -38,18 +38,8 @@ public:
         return std::to_string(std::chrono::system_clock::now().time_since_epoch().count()) + "_" + std::to_string(counter++); // TODO: Gerar numero aleatório com has com um numero proprio do cliente e do item
     }
 
-    // Specialize std::hash for Element<T>
-    namespace std {
-        template <typename T>
-        struct hash<Element<T>> {
-            size_t operator()(const Element<T>& elem) const {
-                return hash<string>()(elem.getId()); // Hash based on the unique ID
-            }
-        };
-    }
-
-    static std::chrono::time_point<std::chrono::system_clock> string_to_time_point(const std::string& str) {
-        long long nanoseconds = std::stoll(str); 
+    static std::chrono::time_point<std::chrono::system_clock> string_to_time_point(const std::string&& str) {
+        long long nanoseconds = std::stoll(std::move(str)); 
         return std::chrono::time_point<std::chrono::system_clock>(std::chrono::nanoseconds(nanoseconds));
     }
 
@@ -78,5 +68,14 @@ private:
     std::chrono::time_point<std::chrono::system_clock> timestamp;
     std::string id; // Unique identifier for each element
 };
+
+namespace std {
+        template <typename T>
+        struct hash<Element<T>> {
+            size_t operator()(const Element<T>& elem) const {
+                return hash<string>()(elem.getId()); // Hash based on the unique ID
+            }
+        };
+    }
 
 #endif

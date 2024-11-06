@@ -13,16 +13,21 @@ class AddWinSet {
     
 public:
 
-    std::set<Element<T>> getElements(){
+    AddWinSet() {
+        elements = std::unordered_set<Element<T>>();
+        removedIds = std::unordered_set<std::string>();
+    }
+
+    std::unordered_set<Element<T>> getElements(){
         return elements;
     }
 
-    std::set<Element<T>> getRemovedElements(){
-        return removedElements;
+    std::unordered_set<std::string> getRemovedIds(){
+        return removedIds;
     }
 
     // Adds an element with a unique timestamp
-    void addElement(const T&& value) {
+    void addElement(T&& value) {
         Element<T> element(std::move(value));
         elements.insert(std::move(element));
     }
@@ -31,13 +36,13 @@ public:
         elements.insert(std::move(element));
     }
 
-    void addRemovedElement(const T&& value) {
+    void addRemovedElement(T&& value) { // for database loading
         Element<T> element(std::move(value));
-        removedElements.insert(std::move(element));
+        removedIds.insert(std::move(element.getId()));
     }
 
-    void addRemovedElement(const Element<T>&& element) {
-        removedElements.insert(std::move(element));
+    void addRemovedElement(const Element<T>&& element) { // for database loading
+        removedIds.insert(std::move(element.getId()));
     }
 
     // Finds all elements with the given value and adds their ids to the removedIds set
