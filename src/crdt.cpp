@@ -13,17 +13,32 @@ class AddWinSet {
     
 public:
 
+    std::set<Element<T>> getElements(){
+        return elements;
+    }
+
+    std::set<Element<T>> getRemovedElements(){
+        return removedElements;
+    }
+
     // Adds an element with a unique timestamp
-    void add(T&& value) {
+    void addElement(const T&& value) {
         Element<T> element(std::move(value));
         elements.insert(std::move(element));
     }
 
-    // // Adds an element with a unique timestamp
-    // void add(const T& value) {
-    //     Element<T> element = {value};
-    //     elements.insert(element);
-    // }
+    void addElement(const Element<T>&& element) {
+        elements.insert(std::move(element));
+    }
+
+    void addRemovedElement(const T&& value) {
+        Element<T> element(std::move(value));
+        removedElements.insert(std::move(element));
+    }
+
+    void addRemovedElement(const Element<T>&& element) {
+        removedElements.insert(std::move(element));
+    }
 
     // Finds all elements with the given value and adds their ids to the removedIds set
     void rmv(const T& value) {

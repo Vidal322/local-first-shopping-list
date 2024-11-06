@@ -1,7 +1,9 @@
 #include "shoppingCart.cpp"
+#include "DatabaseHandler.cpp"
+#include "databaseHandler.cpp"
 #include <iostream>
 
-int main() {
+int main(int argc, char const *argv[]) {
     ShoppingCart cart;
     Item item1("Item 1");
     Item item2("Item 2");
@@ -24,7 +26,11 @@ int main() {
     cart2.addItem(&item5);
 
     cart.merge(cart2.getItems());
-    cart.printItems();
+
+    DatabaseHandler::saveLocally(cart);
+
+    ShoppingCart loadedCart = DatabaseHandler::loadLocally(cart.getId());
+    loadedCart.printItems();
 
     return 0;
 }
