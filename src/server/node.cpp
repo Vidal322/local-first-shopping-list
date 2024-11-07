@@ -1,10 +1,9 @@
-#ifndef NODE
-#define NODE
+#ifndef Node
+#define Node
 
 #include <iostream>
 #include <queue>
 #include "../shoppingCart.cpp"
-#include "../../utils/zhelpers.hpp"
 
 
 class Node{
@@ -18,7 +17,7 @@ class Node{
 
         Node(std::string id){
             this->id = id;
-            this->shoppingCarts = std::unordered_set<ShoppingCart*>();
+            this->shoppingCarts = AddWinSet<ShoppingCart*>();
             this->queue = std::queue<std::string>();
         }
 
