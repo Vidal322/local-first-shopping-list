@@ -12,7 +12,7 @@ public:
 
     Server(int nodesNum){
         for(int i=0; i<nodesNum; i++){
-            nodeList.insert(new Node(generateRandomString(10)))
+            nodeList.insert(new Node(generateRandomString(10)));
         }
     }
 

@@ -1,5 +1,5 @@
-#ifndef Node
-#define Node
+#ifndef NODE
+#define NODE
 
 #include <iostream>
 #include <queue>
@@ -7,11 +7,6 @@
 
 
 class Node{
-
-    private:
-        std::string id;
-        AddWinSet<ShoppingCart*> shoppingCarts;
-        std::queue<std::string> queue;
 
     public:
 
@@ -30,6 +25,11 @@ class Node{
         void subToXPub(){
 
         }
+    
+    private:
+        std::string id;
+        AddWinSet<ShoppingCart*> shoppingCarts;
+        std::queue<std::string> queue;
 };
 
 #endif
