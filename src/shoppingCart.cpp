@@ -58,6 +58,13 @@ class ShoppingCart {
             items.display();
         }
 
+        std::string toString() {
+            std::stringstream ss;
+            ss << "ShoppingCart( " << id << std::endl;
+            ss << items.toStringgg();
+            return ss.str();
+        }
+
         
 
     private:

@@ -61,7 +61,9 @@ public:
         return id == other.id;
     }
 
-    
+    std::string toString() const {
+        return "Element(" + id + ", " + std::to_string(value) + ", " + time_point_to_string(timestamp) + ")";
+    }
 
 private:
     T value;
