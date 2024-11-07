@@ -84,7 +84,7 @@ public:
         std::cout << "}" << std::endl;
     }
 
-    std::string toStringgg() const {
+    std::string toString() const {
         std::stringstream ss;
         ss << "AddWinSet({ " << std::endl;
         ss << "Elements: " << std::endl;

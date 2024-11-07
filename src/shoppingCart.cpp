@@ -61,7 +61,7 @@ class ShoppingCart {
         std::string toString() {
             std::stringstream ss;
             ss << "ShoppingCart( " << id << std::endl;
-            ss << items.toStringgg();
+            ss << items.toString();
             return ss.str();
         }
 
