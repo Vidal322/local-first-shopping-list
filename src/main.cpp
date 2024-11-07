@@ -1,9 +1,23 @@
 #include "shoppingCart.cpp"
-#include "DatabaseHandler.cpp"
 #include "databaseHandler.cpp"
 #include <iostream>
+#include <thread>
+
+#define NODE_NUM 7
+
+
+void initNodes(){
+    for(int i=0; i<NODE_NUM; i++ ){
+        
+    }
+}
 
 int main(int argc, char const *argv[]) {
+    if(argc == 2){
+        if (argv[0] == "initServer"){
+            std::thread()
+        }
+    }
     ShoppingCart cart;
     Item item1("Item 1");
     Item item2("Item 2");
