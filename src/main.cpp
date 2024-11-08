@@ -1,5 +1,4 @@
 #include "shoppingCart.cpp"
-#include "DatabaseHandler.cpp"
 #include "databaseHandler.cpp"
 #include <iostream>
 
