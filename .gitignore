@@ -2,6 +2,8 @@ cmake-build-debug/
 cmake-build-debug-wsl/
 
 CMakeLists.txt
+CMakeFiles/
+CMakeCache.txt
 *.idea
 *.o
 *.d

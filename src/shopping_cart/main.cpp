@@ -25,6 +25,6 @@ int main() {
 
     cart.merge(cart2.getItems());
     cart.printItems();
-
+    
     return 0;
 }
