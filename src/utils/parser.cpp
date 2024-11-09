@@ -6,7 +6,7 @@
 #include <iostream>
 #include <sstream>
 #include <unordered_set>
-#include "../src/shoppingCart.cpp"
+#include "../shoppingCart.cpp"
 
 class Parser{
 
