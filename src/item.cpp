@@ -31,6 +31,10 @@ class Item {
             return this->name;
         }
 
+        void setName(std::string new_name) {
+            this->name = new_name;
+        }
+
     private:
         std::string name;
 

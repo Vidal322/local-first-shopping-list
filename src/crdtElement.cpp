@@ -20,7 +20,14 @@ public:
         return id;
     }
 
-    
+    void setId(const std::string& new_id){
+        this->id = new_id;
+    }
+
+    void setTimestamp(const std::chrono::time_point<std::chrono::system_clock>& new_timestamp){
+        this->timestamp = new_timestamp;
+    }
+
     Element(T&& val)
         :   value(std::move(val)), timestamp(
             std::chrono::system_clock::now()),

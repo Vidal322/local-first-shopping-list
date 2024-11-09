@@ -60,7 +60,7 @@ class ShoppingCart {
 
         std::string toString() {
             std::stringstream ss;
-            ss << "ShoppingCart( " << id << std::endl;
+            ss << "ShoppingCart(Id:" << id << std::endl;
             ss << items.toString();
             return ss.str();
         }
