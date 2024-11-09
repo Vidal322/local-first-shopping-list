@@ -17,8 +17,8 @@
 #include <stdarg.h>
 #include <signal.h>
 #if (!defined(WIN32))
-#   include <sys/time.h>
-#   include <unistd.h>
+#include <sys/time.h>
+#include <unistd.h>
 #endif
 
 //  Bring Windows MSVC up to C99 scratch
