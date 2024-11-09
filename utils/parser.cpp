@@ -40,7 +40,7 @@ public:
         // Extract ShoppingCart ID
         auto idStart = cart.find("Id:");
         auto idEnd = cart.find('\n', idStart);
-        id = cart.substr(idStart + 4, idEnd - idStart - 4);
+        id = cart.substr(idStart + 3, idEnd - idStart - 3);
 
         //std::cout << id << std::endl;
 
@@ -65,11 +65,11 @@ public:
             std::string elementValue = elementParts[1].substr(1);
             std::string elementTimestamp = elementParts[2].substr(1);
 
-            Item item(elementValue);
+            Item* item = new Item(elementValue);
 
-            std::cout << item.toString() << std::endl;
+            //std::cout << item->toString() << std::endl;
 
-            Element<Item*> elem(&item, string_to_time_point(elementTimestamp), elementId);
+            Element<Item*> elem(std::move(item), string_to_time_point(elementTimestamp), elementId);
 
             items.addElement(std::move(elem));
         }
@@ -90,7 +90,7 @@ public:
             items.addRemovedElement(removedElement.substr(1));
         }
 
-        std::cout << items.toString() << std::endl;
+        //std::cout << items.toString() << std::endl;
 
         return {id, items};
     }

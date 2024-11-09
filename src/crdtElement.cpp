@@ -71,8 +71,6 @@ public:
     std::string toString() const {
         if constexpr (std::is_pointer<T>::value) {
             return "Element(" + id + ", " + value->toString() + ", " + time_point_to_string(timestamp) + ")";
-        } else {
-            return "Element(" + id + ", " + std::to_string(value) + ", " + time_point_to_string(timestamp) + ")";
         }
     }
 
