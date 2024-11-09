@@ -25,11 +25,7 @@ int main(int argc, char const *argv[]) {
     cart2.addItem(&item5);
 
     cart.merge(cart2.getItems());
-
-    DatabaseHandler::saveLocally(cart);
-
-    ShoppingCart loadedCart = DatabaseHandler::loadLocally(cart.getId());
-    loadedCart.printItems();
-
+    cart.printItems();
+    
     return 0;
 }

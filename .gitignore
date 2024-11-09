@@ -1,9 +1,9 @@
-
 .vscode/
 cmake-build-debug/
 cmake-build-debug-wsl/
-bin/
-obj/
+build/
+CMakeFiles/
+CMakeCache.txt
 *.idea
 *.d
 *.o
