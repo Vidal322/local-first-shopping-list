@@ -1,10 +1,9 @@
-#ifndef Node
-#define Node
+#ifndef NODE
+#define NODE
 
 #include <iostream>
 #include <queue>
 #include "../shoppingCart.cpp"
-
 
 class Node{
 
@@ -17,7 +16,7 @@ class Node{
 
         Node(std::string id){
             this->id = id;
-            this->shoppingCarts = AddWinSet<ShoppingCart*>();
+            this->shoppingCarts = std::unordered_set<ShoppingCart*>();
             this->queue = std::queue<std::string>();
         }
 
