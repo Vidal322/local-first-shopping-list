@@ -1,8 +1,20 @@
 #include "shoppingCart.cpp"
 #include "databaseHandler.cpp"
 #include <iostream>
+#include <thread>
+#include "../server/server.cpp"
 
-int main(int argc, char const *argv[]) {
+#define NODE_NUM 7
+
+
+void initServer(){
+    Server server(NODE_NUM);
+    while(1){ //neste ciclo, a cada x tempo, verifica se todos os nós estão ativos (é preciso ver melhor essa questão no amazon dynamo)
+
+    }
+}
+
+int main() {
     ShoppingCart cart;
     Item item1("Item 1");
     Item item2("Item 2");

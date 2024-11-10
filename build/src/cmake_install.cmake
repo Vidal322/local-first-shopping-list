@@ -1,4 +1,4 @@
-# Install script for directory: /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/src
+# Install script for directory: /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/src
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -44,10 +44,10 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
-  include("/home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/src/proxy/cmake_install.cmake")
-  include("/home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/src/crdt/cmake_install.cmake")
-  include("/home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/src/shopping_cart/cmake_install.cmake")
-  include("/home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/src/server/cmake_install.cmake")
+  include("/home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/src/proxy/cmake_install.cmake")
+  include("/home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/src/crdt/cmake_install.cmake")
+  include("/home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/src/shopping_cart/cmake_install.cmake")
+  include("/home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/src/server/cmake_install.cmake")
 
 endif()
 

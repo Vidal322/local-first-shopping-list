@@ -9,7 +9,7 @@
 class Item {
 
     public:
-        Item(std::string&& name) {
+        Item(std::string name) {
             replaceNewlines(name); // isto serve para depois nao dar erro a escrever na DB, já que usamos \n para separar os items.
             this->name = std::move(name);
         }
@@ -29,6 +29,10 @@ class Item {
 
         std::string toString() {
             return this->name;
+        }
+
+        void setName(std::string new_name) {
+            this->name = new_name;
         }
 
     private:
