@@ -5,6 +5,7 @@
 #include <iterator>
 #include <algorithm>
 #include <string>
+#include <sstream>
 #include "crdtElement.cpp"
 
 
@@ -45,6 +46,10 @@ public:
         removedIds.insert(std::move(element.getId()));
     }
 
+    void addRemovedElement(const std::string& id) {
+        removedIds.insert(id);
+    }
+
     // Finds all elements with the given value and adds their ids to the removedIds set
     void rmv(const T& value) {
         for (auto it = elements.begin(); it != elements.end(); it++) {
@@ -81,7 +86,26 @@ public:
                 std::cout << elem.getValue()->toString() << " ";
             }
         std::cout << "}" << std::endl;
-    }   
+    }
+
+    std::string toString() const {
+        std::stringstream ss;
+        ss << "AddWinSet({ " << std::endl;
+        ss << "Elements: " << std::endl;
+        for (const Element<T>& elem : elements) {
+            if (removedIds.find(elem.getId()) == removedIds.end())
+                ss << elem.toString() << std::endl;
+        }
+        ss << "}" << std::endl;
+        ss << "{" << std::endl;
+        ss << "RemovedIds: " << std::endl;
+        for (const std::string& id : removedIds) {
+            ss << '#' << id << std::endl;
+        }
+        ss << "}" << std::endl;
+        ss << ")" << std::endl;
+        return ss.str();
+    }
 
 private:
     std::unordered_set<Element<T>> elements; // stores unique elements with timestamps
