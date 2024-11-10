@@ -1,12 +1,15 @@
+
+.vscode/
 cmake-build-debug/
 cmake-build-debug-wsl/
-
 CMakeLists.txt
 CMakeFiles/
 CMakeCache.txt
+bin/
+obj/
 *.idea
-*.o
 *.d
+*.o
 *.obj
 *.exe
 *.out
@@ -18,7 +21,4 @@ CMakeCache.txt
 *.tmp
 *.log
 *.swp
-*~
-.vscode/
-bin/
-obj/
+*.~
