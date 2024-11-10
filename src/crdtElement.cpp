@@ -20,7 +20,14 @@ public:
         return id;
     }
 
-    
+    void setId(const std::string& new_id){
+        this->id = new_id;
+    }
+
+    void setTimestamp(const std::chrono::time_point<std::chrono::system_clock>& new_timestamp){
+        this->timestamp = new_timestamp;
+    }
+
     Element(T&& val)
         :   value(std::move(val)), timestamp(
             std::chrono::system_clock::now()),
@@ -62,7 +69,9 @@ public:
     }
 
     std::string toString() const {
-        return "Element(" + id + ", " + std::to_string(value) + ", " + time_point_to_string(timestamp) + ")";
+        if constexpr (std::is_pointer<T>::value) {
+            return "Element(" + id + ", " + value->toString() + ", " + time_point_to_string(timestamp) + ")";
+        }
     }
 
 private:

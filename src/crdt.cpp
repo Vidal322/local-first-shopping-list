@@ -46,6 +46,10 @@ public:
         removedIds.insert(std::move(element.getId()));
     }
 
+    void addRemovedElement(const std::string& id) {
+        removedIds.insert(id);
+    }
+
     // Finds all elements with the given value and adds their ids to the removedIds set
     void rmv(const T& value) {
         for (auto it = elements.begin(); it != elements.end(); it++) {
@@ -96,7 +100,7 @@ public:
         ss << "{" << std::endl;
         ss << "RemovedIds: " << std::endl;
         for (const std::string& id : removedIds) {
-            ss << id << std::endl;
+            ss << '#' << id << std::endl;
         }
         ss << "}" << std::endl;
         ss << ")" << std::endl;
