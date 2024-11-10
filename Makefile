@@ -45,7 +45,7 @@ release: $(TARGET)
 # Link object files to create the executable
 $(TARGET): $(OBJS)
 	$(Q)mkdir -p $(BIN_DIR)
-	$(Q)$(CXX) $(CXXFLAGS) -o $@ $^ -luuid
+	$(Q)$(CXX) $(CXXFLAGS) -o $@ $^ -lzmq
 
 # Compile source files to object files with dependency generation
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
