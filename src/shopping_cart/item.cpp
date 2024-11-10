@@ -1,10 +1,7 @@
 #ifndef ITEM
 #define ITEM
 
-#include <iostream>
-#include <string>
-#include <algorithm>
-
+#include "item.h"
 
 class Item {
 
@@ -14,6 +11,16 @@ class Item {
             this->name = std::move(name);
         }
 
+        std::string getName() const {
+            return this->name;
+        }
+
+        std::string toString() const {
+            return this->name;
+        }
+
+    private:
+        std::string name;
         void replaceNewlines(std::string& str) {
             size_t pos = 0;
             while ((pos = str.find("\r\n", pos)) != std::string::npos) {
@@ -22,18 +29,6 @@ class Item {
             }
             std::replace(str.begin(), str.end(), '\n', ' ');
         }
-
-        std::string getName() {
-            return this->name;
-        }
-
-        std::string toString() {
-            return this->name;
-        }
-
-    private:
-        std::string name;
-
 };
 
 #endif

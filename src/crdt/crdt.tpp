@@ -1,11 +1,7 @@
 #ifndef ADD_WIN_SET
 #define ADD_WIN_SET
 
-#include <unordered_set>
-#include <iterator>
-#include <algorithm>
-#include <string>
-#include "crdtElement.cpp"
+#include "crdt.h"
 
 
 template <typename T>

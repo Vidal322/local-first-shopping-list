@@ -1,7 +1,7 @@
 # src/crdt/CMakeLists.txt
 
-# Create the CRDT static library
-add_library(crdt STATIC crdt.cpp crdtElement.cpp)
+# Add library for CRDT logic
+add_library(crdt INTERFACE)
 
-# Include directories for the CRDT library
-target_include_directories(crdt PUBLIC ${CMAKE_SOURCE_DIR}/include)
+# Include directories for CRDT header files
+target_include_directories(crdt INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})

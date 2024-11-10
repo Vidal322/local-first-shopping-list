@@ -1,13 +1,7 @@
 #ifndef SHOPPING_CART
 #define SHOPPING_CART
 
-#include <iostream>
-#include <fstream>
-#include <chrono>
-#include <random>
-#include <sstream>
-#include "item.cpp"
-#include "crdt.cpp"
+#include "shoppingCart.h"
 
 
 class ShoppingCart {
@@ -29,11 +23,11 @@ class ShoppingCart {
             this->items = items;
         }
 
-        std::string getId(){
+        std::string getId() const {
             return id;
         }
 
-        AddWinSet<Item*> getItems(){
+        AddWinSet<Item*> getItems() const {
             return items;
         }
 
@@ -53,7 +47,7 @@ class ShoppingCart {
             this->items = items;
         }
 
-        void printItems() {
+        void printItems() const {
             std::cout << " Shopping Cart Items " << std::endl;
             items.display();
         }

@@ -3,8 +3,12 @@
 # Set variables for directories and binary locations
 BUILD_DIR="build"
 BIN_DIR="$BUILD_DIR/bin"
-PROXY_BINARY="$BIN_DIR/proxy_server"
-SERVER_BINARY="$BIN_DIR/server_node"
+
+# List of possible binaries (add all targets here)
+BINARY_LIST=(
+    "proxy_server"
+    "server_node"
+)
 
 # Function to build the project
 build_project() {
@@ -18,50 +22,35 @@ build_project() {
     echo "Build completed. Binaries are in $BIN_DIR."
 }
 
-# Function to run the proxy
-run_proxy() {
-    if [ ! -f "$PROXY_BINARY" ]; then
-        echo "Proxy binary not found. Building project first..."
+# Function to run a target binary
+run_target() {
+    local target_name=$1
+    local target_binary="$BIN_DIR/$target_name"
+
+    if [ ! -f "$target_binary" ]; then
+        echo "$target_name binary not found. Building project first..."
         build_project
     fi
-    echo "Running proxy server..."
-    "$PROXY_BINARY"
+    echo "Running $target_name..."
+    "$target_binary"
 }
 
-# Function to run the server
-run_server() {
-    if [ ! -f "$SERVER_BINARY" ]; then
-        echo "Server binary not found. Building project first..."
-        build_project
-    fi
-    echo "Running server node..."
-    "$SERVER_BINARY"
-}
-
-# Display the menu
+# Display the menu dynamically based on available binaries
 echo "Choose an option:"
-echo "1) Build the project"
-echo "2) Run the proxy server"
-echo "3) Run the server node"
-echo "4) Exit"
+echo "0) Build the project"
+for i in "${!BINARY_LIST[@]}"; do
+    echo "$((i+1))) Run ${BINARY_LIST[$i]}"
+done
+echo "$(( ${#BINARY_LIST[@]} + 1 )) ) Exit"
 
 # Read the user choice
 read -rp "Enter your choice: " choice
 
-case $choice in
-    1)
-        build_project
-        ;;
-    2)
-        run_proxy
-        ;;
-    3)
-        run_server
-        ;;
-    4)
-        echo "Exiting."
-        ;;
-    *)
-        echo "Invalid choice. Exiting."
-        ;;
-esac
+# Handle the user's choice
+if [ "$choice" -eq 0 ]; then
+    build_project
+elif [ "$choice" -ge 1 ] && [ "$choice" -le "${#BINARY_LIST[@]}" ]; then
+    run_target "${BINARY_LIST[$((choice-1))]}"
+else
+    echo "Invalid choice. Exiting."
+fi

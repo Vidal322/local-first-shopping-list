@@ -1,5 +1,4 @@
-#include "shoppingCart.cpp"
-#include "databaseHandler.cpp"
+#include "shoppingCart.h"
 #include <iostream>
 
 int main(int argc, char const *argv[]) {

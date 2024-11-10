@@ -1,8 +1,5 @@
-#ifndef DATABASEHANDLER
-#define DATABASEHANDLER
-
 #include <string>
-#include "shoppingCart.cpp"
+#include "databaseHandler.h"
 #include <fstream>
 #include <sstream>
 
@@ -10,7 +7,7 @@ class DatabaseHandler{
 
 public:
     static void saveLocally(ShoppingCart cart){
-        std::string filename = "database/shoppingCart_" + cart.getId() + ".txt";
+        std::string filename = "../client/database/shoppingCart_" + cart.getId() + ".txt";
         std::ofstream file(filename);
         std::cout << filename << std::endl;
 
@@ -30,7 +27,7 @@ public:
     }
 
     static ShoppingCart loadLocally(std::string id){
-        std::string filename = "database/shoppingCart_" + id + ".txt";
+        std::string filename = "../client/database/shoppingCart_" + id + ".txt";
         std::ifstream file(filename);
         if(!file.is_open()){
             throw std::runtime_error("Error loading data.");
@@ -67,5 +64,3 @@ public:
         return ShoppingCart(id, items);
     }
 };
-
-#endif

@@ -1,4 +1,4 @@
-# Main CMakeLists.txt
+# Root CMakeLists.txt
 
 # Minimum required version of CMake
 cmake_minimum_required(VERSION 3.10)
@@ -24,5 +24,29 @@ add_subdirectory(src)
 # find_package(ZMQ REQUIRED)
 # find_package(JSON REQUIRED)
 
-# Include any necessary directories
-include_directories(${CMAKE_SOURCE_DIR}/include)
+
+# Include directories for headers 
+
+# Include directories for the client
+target_include_directories(client
+    PUBLIC 
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/crdt
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/shopping_cart
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/utils
+)
+
+# Include directories for the proxy server
+target_include_directories(proxy_server
+    PUBLIC 
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/crdt
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/shopping_cart
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/utils
+)
+
+# Include directories for the server
+target_include_directories(server
+    PUBLIC 
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/crdt
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/shopping_cart
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/utils
+)

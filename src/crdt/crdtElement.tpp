@@ -1,8 +1,7 @@
 #ifndef CRDT_ELEMENT
 #define CRDT_ELEMENT
-#include <iostream>
-#include <chrono>
-#include <string>
+
+#include "crdtElement.h"
 
 template <typename T>  
 class Element { 
