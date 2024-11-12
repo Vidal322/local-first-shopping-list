@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11
+CMAKE_SOURCE_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build
+CMAKE_BINARY_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,14 +87,14 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/CMakeFiles /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/src/server//CMakeFiles/progress.marks
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/CMakeFiles 0
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/CMakeFiles /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/src/server//CMakeFiles/progress.marks
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
 clean:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/clean
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/clean
 .PHONY : clean
 
 # The main clean target
@@ -103,22 +103,22 @@ clean/fast: clean
 
 # Prepare targets for installation.
 preinstall: all
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/preinstall
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/preinstall
 .PHONY : preinstall
 
 # Prepare targets for installation.
 preinstall/fast:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/preinstall
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/preinstall
 .PHONY : preinstall/fast
 
 # clear depends
 depend:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
 # Convenience name for target.
 src/server/CMakeFiles/server_node.dir/rule:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/CMakeFiles/server_node.dir/rule
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/server/CMakeFiles/server_node.dir/rule
 .PHONY : src/server/CMakeFiles/server_node.dir/rule
 
 # Convenience name for target.
@@ -127,7 +127,7 @@ server_node: src/server/CMakeFiles/server_node.dir/rule
 
 # fast build rule for target.
 server_node/fast:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/build
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/build
 .PHONY : server_node/fast
 
 main.o: main.cpp.o
@@ -135,7 +135,7 @@ main.o: main.cpp.o
 
 # target to build an object file
 main.cpp.o:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/main.cpp.o
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/main.cpp.o
 .PHONY : main.cpp.o
 
 main.i: main.cpp.i
@@ -143,7 +143,7 @@ main.i: main.cpp.i
 
 # target to preprocess a source file
 main.cpp.i:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/main.cpp.i
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/main.cpp.i
 .PHONY : main.cpp.i
 
 main.s: main.cpp.s
@@ -151,32 +151,56 @@ main.s: main.cpp.s
 
 # target to generate assembly for a file
 main.cpp.s:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/main.cpp.s
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/main.cpp.s
 .PHONY : main.cpp.s
 
-zmq_puller.o: zmq_puller.cpp.o
-.PHONY : zmq_puller.o
+node.o: node.cpp.o
+.PHONY : node.o
 
 # target to build an object file
-zmq_puller.cpp.o:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/zmq_puller.cpp.o
-.PHONY : zmq_puller.cpp.o
+node.cpp.o:
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/node.cpp.o
+.PHONY : node.cpp.o
 
-zmq_puller.i: zmq_puller.cpp.i
-.PHONY : zmq_puller.i
+node.i: node.cpp.i
+.PHONY : node.i
 
 # target to preprocess a source file
-zmq_puller.cpp.i:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/zmq_puller.cpp.i
-.PHONY : zmq_puller.cpp.i
+node.cpp.i:
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/node.cpp.i
+.PHONY : node.cpp.i
 
-zmq_puller.s: zmq_puller.cpp.s
-.PHONY : zmq_puller.s
+node.s: node.cpp.s
+.PHONY : node.s
 
 # target to generate assembly for a file
-zmq_puller.cpp.s:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/zmq_puller.cpp.s
-.PHONY : zmq_puller.cpp.s
+node.cpp.s:
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/node.cpp.s
+.PHONY : node.cpp.s
+
+server.o: server.cpp.o
+.PHONY : server.o
+
+# target to build an object file
+server.cpp.o:
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/server.cpp.o
+.PHONY : server.cpp.o
+
+server.i: server.cpp.i
+.PHONY : server.i
+
+# target to preprocess a source file
+server.cpp.i:
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/server.cpp.i
+.PHONY : server.cpp.i
+
+server.s: server.cpp.s
+.PHONY : server.s
+
+# target to generate assembly for a file
+server.cpp.s:
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/server.cpp.s
+.PHONY : server.cpp.s
 
 # Help Target
 help:
@@ -190,9 +214,12 @@ help:
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"
-	@echo "... zmq_puller.o"
-	@echo "... zmq_puller.i"
-	@echo "... zmq_puller.s"
+	@echo "... node.o"
+	@echo "... node.i"
+	@echo "... node.s"
+	@echo "... server.o"
+	@echo "... server.i"
+	@echo "... server.s"
 .PHONY : help
 
 
@@ -204,6 +231,6 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

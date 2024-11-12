@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11
+CMAKE_SOURCE_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build
+CMAKE_BINARY_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,14 +87,14 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/CMakeFiles /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/src/crdt//CMakeFiles/progress.marks
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/CMakeFiles 0
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/CMakeFiles /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/src/crdt//CMakeFiles/progress.marks
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
 clean:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/clean
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/clean
 .PHONY : clean
 
 # The main clean target
@@ -103,80 +103,18 @@ clean/fast: clean
 
 # Prepare targets for installation.
 preinstall: all
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/preinstall
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/preinstall
 .PHONY : preinstall
 
 # Prepare targets for installation.
 preinstall/fast:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/preinstall
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/preinstall
 .PHONY : preinstall/fast
 
 # clear depends
 depend:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
-
-# Convenience name for target.
-src/crdt/CMakeFiles/crdt.dir/rule:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/crdt/CMakeFiles/crdt.dir/rule
-.PHONY : src/crdt/CMakeFiles/crdt.dir/rule
-
-# Convenience name for target.
-crdt: src/crdt/CMakeFiles/crdt.dir/rule
-.PHONY : crdt
-
-# fast build rule for target.
-crdt/fast:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/crdt/CMakeFiles/crdt.dir/build.make src/crdt/CMakeFiles/crdt.dir/build
-.PHONY : crdt/fast
-
-crdt.o: crdt.cpp.o
-.PHONY : crdt.o
-
-# target to build an object file
-crdt.cpp.o:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/crdt/CMakeFiles/crdt.dir/build.make src/crdt/CMakeFiles/crdt.dir/crdt.cpp.o
-.PHONY : crdt.cpp.o
-
-crdt.i: crdt.cpp.i
-.PHONY : crdt.i
-
-# target to preprocess a source file
-crdt.cpp.i:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/crdt/CMakeFiles/crdt.dir/build.make src/crdt/CMakeFiles/crdt.dir/crdt.cpp.i
-.PHONY : crdt.cpp.i
-
-crdt.s: crdt.cpp.s
-.PHONY : crdt.s
-
-# target to generate assembly for a file
-crdt.cpp.s:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/crdt/CMakeFiles/crdt.dir/build.make src/crdt/CMakeFiles/crdt.dir/crdt.cpp.s
-.PHONY : crdt.cpp.s
-
-crdtElement.o: crdtElement.cpp.o
-.PHONY : crdtElement.o
-
-# target to build an object file
-crdtElement.cpp.o:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/crdt/CMakeFiles/crdt.dir/build.make src/crdt/CMakeFiles/crdt.dir/crdtElement.cpp.o
-.PHONY : crdtElement.cpp.o
-
-crdtElement.i: crdtElement.cpp.i
-.PHONY : crdtElement.i
-
-# target to preprocess a source file
-crdtElement.cpp.i:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/crdt/CMakeFiles/crdt.dir/build.make src/crdt/CMakeFiles/crdt.dir/crdtElement.cpp.i
-.PHONY : crdtElement.cpp.i
-
-crdtElement.s: crdtElement.cpp.s
-.PHONY : crdtElement.s
-
-# target to generate assembly for a file
-crdtElement.cpp.s:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/crdt/CMakeFiles/crdt.dir/build.make src/crdt/CMakeFiles/crdt.dir/crdtElement.cpp.s
-.PHONY : crdtElement.cpp.s
 
 # Help Target
 help:
@@ -187,12 +125,6 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... crdt"
-	@echo "... crdt.o"
-	@echo "... crdt.i"
-	@echo "... crdt.s"
-	@echo "... crdtElement.o"
-	@echo "... crdtElement.i"
-	@echo "... crdtElement.s"
 .PHONY : help
 
 
@@ -204,6 +136,6 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

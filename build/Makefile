@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11
+CMAKE_SOURCE_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build
+CMAKE_BINARY_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,9 +87,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/CMakeFiles /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/CMakeFiles /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -115,19 +115,6 @@ preinstall/fast:
 depend:
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
-
-#=============================================================================
-# Target rules for targets named proxy_server
-
-# Build rule for target.
-proxy_server: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 proxy_server
-.PHONY : proxy_server
-
-# fast build rule for target.
-proxy_server/fast:
-	$(MAKE) $(MAKESILENT) -f src/proxy/CMakeFiles/proxy_server.dir/build.make src/proxy/CMakeFiles/proxy_server.dir/build
-.PHONY : proxy_server/fast
 
 #=============================================================================
 # Target rules for targets named crdt
@@ -156,6 +143,45 @@ shopping_cart/fast:
 .PHONY : shopping_cart/fast
 
 #=============================================================================
+# Target rules for targets named utils
+
+# Build rule for target.
+utils: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 utils
+.PHONY : utils
+
+# fast build rule for target.
+utils/fast:
+	$(MAKE) $(MAKESILENT) -f src/utils/CMakeFiles/utils.dir/build.make src/utils/CMakeFiles/utils.dir/build
+.PHONY : utils/fast
+
+#=============================================================================
+# Target rules for targets named client
+
+# Build rule for target.
+client: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 client
+.PHONY : client
+
+# fast build rule for target.
+client/fast:
+	$(MAKE) $(MAKESILENT) -f src/client/CMakeFiles/client.dir/build.make src/client/CMakeFiles/client.dir/build
+.PHONY : client/fast
+
+#=============================================================================
+# Target rules for targets named proxy_server
+
+# Build rule for target.
+proxy_server: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 proxy_server
+.PHONY : proxy_server
+
+# fast build rule for target.
+proxy_server/fast:
+	$(MAKE) $(MAKESILENT) -f src/proxy/CMakeFiles/proxy_server.dir/build.make src/proxy/CMakeFiles/proxy_server.dir/build
+.PHONY : proxy_server/fast
+
+#=============================================================================
 # Target rules for targets named server_node
 
 # Build rule for target.
@@ -176,10 +202,12 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... client"
 	@echo "... crdt"
 	@echo "... proxy_server"
 	@echo "... server_node"
 	@echo "... shopping_cart"
+	@echo "... utils"
 .PHONY : help
 
 

@@ -1,28 +1,46 @@
-# Main CMakeLists.txt
+cmake_minimum_required(VERSION 3.29)
+project(g11)
 
-# Minimum required version of CMake
-cmake_minimum_required(VERSION 3.10)
+set(CMAKE_CXX_STANDARD 14)
 
-# Project name
-project(ShoppingListProject)
+# Add main include directories
+include_directories(src/crdt src/shopping_cart src/utils)
 
-# Enable pkg-config globally
-find_package(PkgConfig REQUIRED)
+# Add shared library for common source files
+add_library(common_sources STATIC
+        src/shopping_cart/item.cpp
+        src/shopping_cart/shoppingCart.cpp
+        src/utils/databaseHandler.cpp
+        src/utils/parser.cpp
+)
 
-# Set C++ standard
-set(CMAKE_CXX_STANDARD 17)
+# Add executables for each main program
+add_executable(client
+        src/client/client.cpp
+        src/client/main.cpp
+)
 
-# Set the output directories for executables and libraries
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+add_executable(proxy
+        src/proxy/api.cpp
+        src/proxy/main.cpp
+)
 
-# Add the source subdirectories
-add_subdirectory(src)
+add_executable(server
+        src/server/node.cpp
+        src/server/main.cpp
+        src/server/server.cpp
+)
 
-# Optionally add external dependencies, e.g., ZMQ
-# find_package(ZMQ REQUIRED)
-# find_package(JSON REQUIRED)
+# Link the common library to all executables
+target_link_libraries(client PRIVATE common_sources)
+target_link_libraries(proxy PRIVATE common_sources)
+target_link_libraries(server PRIVATE common_sources)
 
-# Include any necessary directories
-include_directories(${CMAKE_SOURCE_DIR}/include)
+# Include directories for each executable
+target_include_directories(client PRIVATE src/crdt src/shopping_cart src/utils)
+target_include_directories(proxy PRIVATE src/crdt src/shopping_cart src/utils)
+target_include_directories(server PRIVATE src/crdt src/shopping_cart src/utils)
+
+
+set(ZeroMQ_LIBRARY /lib/x86_64-linux-gnu/libzmq.so)
+target_link_libraries(proxy PRIVATE ${ZeroMQ_LIBRARY})

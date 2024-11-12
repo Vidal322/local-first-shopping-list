@@ -1,43 +1,38 @@
-#ifndef ITEM
-#define ITEM
+#include "item.h"
 
-#include <iostream>
-#include <string>
-#include <algorithm>
+// Constructor
+Item::Item(std::string& name) { // TODO: Consider rvalue for optimization
+    replaceNewlines(name); // Replaces newlines to avoid DB errors
+    this->name = name;
+}
+
+Item::Item(const char* name)
+{
+    this->name = name;
+}
 
 
-class Item {
+// Getter
+std::string Item::getName() const {
+    return this->name;
+}
 
-    public:
-        Item(std::string name) {
-            replaceNewlines(name); // isto serve para depois nao dar erro a escrever na DB, já que usamos \n para separar os items.
-            this->name = std::move(name);
-        }
+// Setter
+void Item::setName(const std::string& new_name) {
+    this->name = new_name;
+}
 
-        void replaceNewlines(std::string& str) {
-            size_t pos = 0;
-            while ((pos = str.find("\r\n", pos)) != std::string::npos) {
-                str.replace(pos, 2, " ");  
-                pos += 1; 
-            }
-            std::replace(str.begin(), str.end(), '\n', ' ');
-        }
+// Convert item to string representation
+std::string Item::toString() const {
+    return this->name;
+}
 
-        std::string getName() {
-            return this->name;
-        }
-
-        std::string toString() {
-            return this->name;
-        }
-
-        void setName(std::string new_name) {
-            this->name = new_name;
-        }
-
-    private:
-        std::string name;
-
-};
-
-#endif
+// Helper function to replace newlines in item names
+void Item::replaceNewlines(std::string& str) {
+    size_t pos = 0;
+    while ((pos = str.find("\r\n", pos)) != std::string::npos) {
+        str.replace(pos, 2, " ");
+        pos += 1;
+    }
+    std::replace(str.begin(), str.end(), '\n', ' ');
+}

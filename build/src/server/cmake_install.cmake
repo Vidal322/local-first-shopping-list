@@ -1,4 +1,4 @@
-# Install script for directory: /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/src/server
+# Install script for directory: /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/src/server
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

@@ -3,7 +3,7 @@
 
 #include <iostream>
 #include <queue>
-#include "../shopping_cart/shoppingCart.cpp"
+#include "../shopping_cart/shoppingCart.h"
 #include "../utils/zhelpers.hpp"
 
 class Node{

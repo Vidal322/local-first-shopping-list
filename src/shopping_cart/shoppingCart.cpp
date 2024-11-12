@@ -1,89 +1,80 @@
-#ifndef SHOPPING_CART
-#define SHOPPING_CART
+#include "shoppingCart.h"
 
-#include <iostream>
-#include <fstream>
-#include <chrono>
-#include <random>
-#include <sstream>
-#include "item.cpp"
-#include "crdt.cpp"
+#include <utility>
 
+// Default constructor
+ShoppingCart::ShoppingCart() {
+    this->id = generateUniqueId();
+    this->items = AddWinSet<Item*>();
+}
 
-class ShoppingCart {
+// Constructor with the set of items (used for creating a cart with predefined items)
+ShoppingCart::ShoppingCart(AddWinSet<Item*>&& items) {
+    this->items = std::move(items);
+}
 
-    public:
-        // Default constructor
-        ShoppingCart() {
-            this->id = generateUniqueId();
-            this->items = AddWinSet<Item*>();
-        }
-        
-        ShoppingCart(AddWinSet<Item*>&& items) {
-            this->items = std::move(items);
-        }
-        
-        //Constructor with the id and the set of items (used for loading from the database)
-        ShoppingCart(std::string id, AddWinSet<Item*> items) {
-            this->id = id;
-            this->items = items;
-        }
+// Constructor with the id and the set of items (used for loading from the database)
+ShoppingCart::ShoppingCart(std::string id, const AddWinSet<Item*>& items) {
+    this->id = std::move(id);
+    this->items = items;
+}
 
-        std::string getId(){
-            return id;
-        }
+// Getter for id
+std::string ShoppingCart::getId() const {
+    return id;
+}
 
-        AddWinSet<Item*> getItems(){
-            return items;
-        }
+// Getter for items
+AddWinSet<Item*> ShoppingCart::getItems() const {
+    return items;
+}
 
-        void merge(const AddWinSet<Item*>& other) { // TODO: merge should be with a ShoppingCart? Or is it ok like this?
-            this->items.merge(other);
-        }
+// Merge another ShoppingCart's items
+void ShoppingCart::merge(const AddWinSet<Item*>& other) {
+    this->items.merge(other);
+}
 
-        void addItem(Item*&& item) {
-            items.addElement(std::move(item));
-        }
+// Add an item to the cart
+void ShoppingCart::addItem(Item*&& item) {
+    items.add(std::move(item));
+}
 
-        void removeItem(Item* item) {
-            this->items.rmv(item);
-        }
+// Remove an item from the cart
+void ShoppingCart::removeItem(Item* item) {
+    this->items.rmv(item);
+}
 
-        void setItems(AddWinSet<Item*> items){
-            this->items = items;
-        }
+// Set the items (useful for database loading)
+void ShoppingCart::setItems(const AddWinSet<Item*>& items){
+    this->items = items;
+}
 
-        void printItems() {
-            std::cout << " Shopping Cart Items " << std::endl;
-            items.display();
-        }
+// Print items in the cart
+void ShoppingCart::printItems() const {
+    std::cout << "Shopping Cart Items:" << std::endl;
+    items.display();
+}
 
-        std::string toString() {
-            std::stringstream ss;
-            ss << "ShoppingCart(Id:" << id << std::endl;
-            ss << items.toString();
-            return ss.str();
-        }
+// Convert shopping cart to string
+std::string ShoppingCart::toString() const
+{
+    std::stringstream ss;
+    ss << "ShoppingCart(Id: " << id << ")" << std::endl;
+    ss << items.toString();
+    return ss.str();
+}
 
-        
-
-    private:
-        std::string id;          // Unique ID
-        AddWinSet<Item*> items;  // CRDT set of items
-
-        std::string generateUniqueId() {
-            auto now = std::chrono::system_clock::now();
-            auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
-            
-            std::random_device rd;
-            std::mt19937 generator(rd());
-            std::uniform_int_distribution<int> distribution(0, 99999);
-            int random_value = distribution(generator);
-            
-            std::stringstream ss;
-            ss << now_ms << "_" << random_value;
-            return ss.str();
-        }
-};
-
-#endif
+// Helper function to generate a unique ID
+std::string ShoppingCart::generateUniqueId() {
+    const auto now = std::chrono::system_clock::now();
+    const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+    
+    std::random_device rd;
+    std::mt19937 generator(rd());
+    std::uniform_int_distribution<int> distribution(0, 99999);
+    const int random_value = distribution(generator);
+    
+    std::stringstream ss;
+    ss << now_ms << "_" << random_value;
+    return ss.str();
+}

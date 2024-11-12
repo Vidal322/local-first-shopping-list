@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11
+CMAKE_SOURCE_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build
+CMAKE_BINARY_DIR = /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,14 +87,14 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/CMakeFiles /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/src/shopping_cart//CMakeFiles/progress.marks
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build/CMakeFiles 0
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/CMakeFiles /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/src/shopping_cart//CMakeFiles/progress.marks
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
 clean:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/clean
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/clean
 .PHONY : clean
 
 # The main clean target
@@ -103,22 +103,22 @@ clean/fast: clean
 
 # Prepare targets for installation.
 preinstall: all
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/preinstall
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/preinstall
 .PHONY : preinstall
 
 # Prepare targets for installation.
 preinstall/fast:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/preinstall
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/preinstall
 .PHONY : preinstall/fast
 
 # clear depends
 depend:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
 # Convenience name for target.
 src/shopping_cart/CMakeFiles/shopping_cart.dir/rule:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/CMakeFiles/shopping_cart.dir/rule
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/shopping_cart/CMakeFiles/shopping_cart.dir/rule
 .PHONY : src/shopping_cart/CMakeFiles/shopping_cart.dir/rule
 
 # Convenience name for target.
@@ -127,7 +127,7 @@ shopping_cart: src/shopping_cart/CMakeFiles/shopping_cart.dir/rule
 
 # fast build rule for target.
 shopping_cart/fast:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/build
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/build
 .PHONY : shopping_cart/fast
 
 item.o: item.cpp.o
@@ -135,7 +135,7 @@ item.o: item.cpp.o
 
 # target to build an object file
 item.cpp.o:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/item.cpp.o
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/item.cpp.o
 .PHONY : item.cpp.o
 
 item.i: item.cpp.i
@@ -143,7 +143,7 @@ item.i: item.cpp.i
 
 # target to preprocess a source file
 item.cpp.i:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/item.cpp.i
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/item.cpp.i
 .PHONY : item.cpp.i
 
 item.s: item.cpp.s
@@ -151,7 +151,7 @@ item.s: item.cpp.s
 
 # target to generate assembly for a file
 item.cpp.s:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/item.cpp.s
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/item.cpp.s
 .PHONY : item.cpp.s
 
 shoppingCart.o: shoppingCart.cpp.o
@@ -159,7 +159,7 @@ shoppingCart.o: shoppingCart.cpp.o
 
 # target to build an object file
 shoppingCart.cpp.o:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/shoppingCart.cpp.o
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/shoppingCart.cpp.o
 .PHONY : shoppingCart.cpp.o
 
 shoppingCart.i: shoppingCart.cpp.i
@@ -167,7 +167,7 @@ shoppingCart.i: shoppingCart.cpp.i
 
 # target to preprocess a source file
 shoppingCart.cpp.i:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/shoppingCart.cpp.i
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/shoppingCart.cpp.i
 .PHONY : shoppingCart.cpp.i
 
 shoppingCart.s: shoppingCart.cpp.s
@@ -175,7 +175,7 @@ shoppingCart.s: shoppingCart.cpp.s
 
 # target to generate assembly for a file
 shoppingCart.cpp.s:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/shoppingCart.cpp.s
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/shoppingCart.cpp.s
 .PHONY : shoppingCart.cpp.s
 
 # Help Target
@@ -204,6 +204,6 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
-	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
+	cd /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 
