@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.29)
+cmake_minimum_required(VERSION 3.22)
 project(g11)
 
 set(CMAKE_CXX_STANDARD 14)
@@ -29,6 +29,7 @@ add_executable(server
         src/server/node.cpp
         src/server/main.cpp
         src/server/server.cpp
+        src/broker/req_repBroker.cpp
 )
 
 # Link the common library to all executables
