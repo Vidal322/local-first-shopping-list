@@ -4,6 +4,7 @@
 //  Include a bunch of headers that we will need in the examples
 
 #include <zmq.hpp> // https://github.com/zeromq/cppzmq
+#include "czmq.h"
 
 #include <iostream>
 #include <iomanip>
