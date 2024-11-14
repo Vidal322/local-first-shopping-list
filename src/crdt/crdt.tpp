@@ -73,15 +73,7 @@ template <typename T>
 void AddWinSet<T>::addElement(const Element<T>&& element) {
     elements.insert(std::move(element));
 }
-template <typename T>
-void AddWinSet<T>::addRemovedElement(T&& value) { // for database loading
-    Element<T> element(std::move(value));
-    removedIds.insert(std::move(element.getId()));
-}
-template <typename T>
-void AddWinSet<T>::addRemovedElement(const Element<T>&& element) { // for database loading
-    removedIds.insert(std::move(element.getId()));
-}
+
 template <typename T>
 void AddWinSet<T>::addRemovedElement(const std::string& id) {
     removedIds.insert(id);

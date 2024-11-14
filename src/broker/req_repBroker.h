@@ -13,7 +13,7 @@
 class ReqRepBroker{
 public:
     ReqRepBroker();
-    int Init();
+    int init();
 };
 
 #endif //G11_REQ_REPBROKER_H

@@ -50,12 +50,9 @@ ShoppingCart DatabaseHandler::loadLocally(std::string id) {
         } else {
             if (line == "removedElements:") continue;
             std::istringstream iss(line);
-            std::string id, timestamp, value;
-            if (std::getline(iss, id, ',') && std::getline(iss, timestamp, ',') && std::getline(iss, value)) {
-                //auto item = std::make_unique<Item>(std::move(value)); // TODO: ver unique_ptr -> eficiencia
-                Item* item = new Item(value); // TODO: Ver se é melhor usar rvalue
-                Element<Item*> element(std::move(item), Element<Item*>::string_to_time_point(std::move(timestamp)), id);// TODO: Temos rvalue a mais no timestamp
-                items.addRemovedElement(std::move(element));
+            std::string id;
+            if (std::getline(iss, id)) {
+                items.addRemovedElement(id);
             }
         }
     }

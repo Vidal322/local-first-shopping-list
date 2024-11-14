@@ -12,7 +12,7 @@
 class Client{
 public:
     Client();
-    void SendToBroker(const std::string& message);
+    void synchronizeCart(const std::string& message);
 private:
 };
 

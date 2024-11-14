@@ -1,19 +1,20 @@
 #include "client.h"
 
-Client::Client() {}
+Client::Client() = default;
 
-void Client::SendToBroker(const std::string &message) {
+void Client::synchronizeCart(const std::string &message) {
     zmq::context_t context(1);
 
     zmq::socket_t requester(context, ZMQ_REQ);
     requester.connect("tcp://localhost:5559");
 
-    for( int request = 0 ; request < 10 ; request++) {
+    for( int request = 0 ; request < 3 ; request++) {
 
-        s_send (requester, std::string("Hello"));
-        std::string string = s_recv (requester);
+        s_send (requester, message);
+        std::string string = s_recv (requester, 1); //o 1 é para dar nao ficar preso no recv, no caso do server nao responder
 
-        std::cout << "Received reply " << request
-                  << " [" << string << "]" << std::endl;
+        sleep(1);
     }
+
+
 }

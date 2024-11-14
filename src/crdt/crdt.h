@@ -21,8 +21,6 @@ public:
     std::string toString() const;         // Converts the set to a string representation
     void addElement(T&& value);
     void addElement(const Element<T>&& element);
-    void addRemovedElement(T&& value);
-    void addRemovedElement(const Element<T>&& element);
     void addRemovedElement(const std::string& id);
     std::unordered_set<Element<T>> getElements();
     std::unordered_set<std::string> getRemovedIds();

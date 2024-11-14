@@ -2,7 +2,7 @@
 
 ReqRepBroker::ReqRepBroker() {}
 
-int ReqRepBroker::Init() {
+int ReqRepBroker::init() {
     //  Prepare our context and sockets
     zmq::context_t context(1);
     zmq::socket_t frontend (context, ZMQ_ROUTER);
@@ -18,14 +18,14 @@ int ReqRepBroker::Init() {
     };
 
     //  Switch messages between sockets
-    while (1) {
+    while (true) {
         zmq::message_t message;
         int more;               //  Multipart detection
 
         zmq::poll (&items [0], 2, -1);
 
         if (items [0].revents & ZMQ_POLLIN) {
-            while (1) {
+            while (true) {
                 //  Process all parts of the message
                 frontend.recv(&message);
                 // frontend.recv(message, zmq::recv_flags::none); // new syntax
