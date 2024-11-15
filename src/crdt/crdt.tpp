@@ -37,7 +37,7 @@ void AddWinSet<T>::display() const {
     std::cout << "{ ";
     for (const Element<T>& elem : elements) {
         if (removedIds.find(elem.getId()) == removedIds.end()) {
-            std::cout << elem.getValue() << " ";
+            std::cout << elem.getValue()->toString() << " ";
         }
     }
     std::cout << "}" << std::endl;

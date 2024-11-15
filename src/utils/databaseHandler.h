@@ -6,10 +6,14 @@
 #include <fstream>
 #include <sstream>
 class DatabaseHandler{
-
-    static void saveLocally(ShoppingCart cart);
-    static ShoppingCart loadLocally(std::string id);
-
+public:
+    static void saveLocally(const ShoppingCart& cart);
+    static ShoppingCart loadLocally(const std::string& id);
+    static void saveCartonServer(const ShoppingCart& cart);
+    static ShoppingCart loadfromServer(const std::string& id);
+private:
+    static void save(const ShoppingCart& cart, const std::string& directoryURL);
+    static ShoppingCart load(const std::string& id, const std::string& directoryURL);
 };
 
 #endif

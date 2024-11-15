@@ -1,0 +1,88 @@
+#include "utils.h"
+
+
+std::vector<std::string> Utils::split(const std::string &str, char delimiter) {
+    std::vector<std::string> tokens;
+    std::stringstream ss(str);
+    std::string token;
+
+    while (std::getline(ss, token, delimiter)) {
+        tokens.push_back(token);
+    }
+
+    return tokens;
+}
+
+
+std::chrono::time_point<std::chrono::system_clock> Utils::string_to_time_point(const std::string& str) {
+    long long nanoseconds = std::stoll(str);
+    return std::chrono::time_point<std::chrono::system_clock>(std::chrono::nanoseconds(nanoseconds));
+}
+
+
+ShoppingCart Utils::parseCart(const std::string& cart) {
+    std::string id;
+    AddWinSet<Item*> items;
+
+    // Extrair ID do carrinho
+    auto idStart = cart.find("Id:");
+    auto idEnd = cart.find('\n', idStart);
+    id = cart.substr(idStart + 3, idEnd - idStart - 3);
+
+    // Extrair elementos
+    auto elementsStart = cart.find("Elements:");
+    auto elementsEnd = cart.find('}');
+    std::string elements = cart.substr(elementsStart + 9, elementsEnd - elementsStart - 9);
+
+    for (auto element : split(elements, '\n')) {
+        auto elementStart = element.find("Element(");
+        auto elementEnd = element.find(')');
+
+        if (elementStart == std::string::npos || elementEnd == std::string::npos) {
+            continue;
+        }
+
+        element = element.substr(elementStart + 8, elementEnd - elementStart - 8);
+
+        auto elementParts = split(element, ',');
+        const std::string& elementId = elementParts[0];
+        std::string elementValue = elementParts[1].substr(1);
+        std::string elementTimestamp = elementParts[2].substr(1);
+
+        Item* item = new Item(elementValue);
+
+        Element<Item*> elem(std::move(item), string_to_time_point(elementTimestamp), elementId);
+        items.addElement(std::move(elem));
+    }
+
+    auto removeElementsStart = cart.find("RemovedIds:");
+    auto removeElementsEnd = cart.find('}', removeElementsStart);
+    std::string removeElements = cart.substr(removeElementsStart + 11, removeElementsEnd - removeElementsStart - 11);
+
+    for (auto removedElement : split(removeElements, '\n')) {
+        auto removedElementStart = removedElement.find("#");
+
+        if (removedElementStart == std::string::npos) {
+            continue;
+        }
+
+        items.addRemovedElement(removedElement.substr(1));
+    }
+
+    return {id, items};
+}
+
+std::string Utils::sha256(const std::string &str)
+{
+    unsigned char hash[SHA256_DIGEST_LENGTH];
+    SHA256_CTX sha256;
+    SHA256_Init(&sha256);
+    SHA256_Update(&sha256, str.c_str(), str.size());
+    SHA256_Final(hash, &sha256);
+    std::stringstream ss;
+    for(int i = 0; i < SHA256_DIGEST_LENGTH; i++)
+    {
+        ss << std::hex << std::setw(2) << std::setfill('0') << (int)hash[i];
+    }
+    return ss.str();
+}

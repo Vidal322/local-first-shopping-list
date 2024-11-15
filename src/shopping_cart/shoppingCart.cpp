@@ -64,7 +64,7 @@ std::string ShoppingCart::toString() const
     return ss.str();
 }
 
-// Helper function to generate a unique ID
+// Helper function to generate a unique ID, with SHA256
 std::string ShoppingCart::generateUniqueId() {
     const auto now = std::chrono::system_clock::now();
     const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
@@ -76,5 +76,5 @@ std::string ShoppingCart::generateUniqueId() {
     
     std::stringstream ss;
     ss << now_ms << "_" << random_value;
-    return ss.str();
+    return Utils::sha256(ss.str());
 }

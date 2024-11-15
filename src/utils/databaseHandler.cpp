@@ -1,8 +1,25 @@
 #include "databaseHandler.h"
+#include <filesystem>
 
 
-void DatabaseHandler::saveLocally(ShoppingCart cart) {
-    std::string filename = "../client/database/shoppingCart_" + cart.getId() + ".txt";
+void DatabaseHandler::saveLocally(const ShoppingCart& cart) {
+    save(cart, "../src/client/database/shoppingCart_");
+}
+
+void DatabaseHandler::saveCartonServer(const ShoppingCart &cart) {
+    save(cart, "../src/server/database/shoppingCart_");
+}
+
+ShoppingCart DatabaseHandler::loadLocally(const std::string& id) {
+    return load(id, "../src/client/database/shoppingCart_");
+}
+
+ShoppingCart DatabaseHandler::loadfromServer(const std::string &id) {
+    return load(id, "../src/server/database/shoppingCart_");
+}
+
+void DatabaseHandler::save(const ShoppingCart &cart, const std::string& directoryURL) {
+    std::string filename = directoryURL + cart.getId() + ".txt";
     std::ofstream file(filename);
     std::cout << filename << std::endl;
 
@@ -14,16 +31,17 @@ void DatabaseHandler::saveLocally(ShoppingCart cart) {
     for (auto item : cart.getItems().getElements()) {
         file << item.getId() << "," << Element<Item*>::time_point_to_string(item.getTimestamp()) << "," << item.getValue()->toString() << "\n";
     }
-    file << "\x1F"; // Separator between elements and removed elements
+    file << "\x1F\n"; // Separator between elements and removed elements
     file << "removedElements:\n";
     for (auto itemID : cart.getItems().getRemovedIds()) {
         file << itemID << "\n";
     }
 }
 
-ShoppingCart DatabaseHandler::loadLocally(std::string id) {
-    std::string filename = "../client/database/shoppingCart_" + id + ".txt";
+ShoppingCart DatabaseHandler::load(const std::string& id, const std::string &directoryURL) {
+    std::string filename = directoryURL + id + ".txt";
     std::ifstream file(filename);
+    std::cout << "Path: " << std::filesystem::absolute("shoppingCart_") << std::endl;
     if (!file.is_open()) {
         throw std::runtime_error("Error loading data.");
     }
@@ -50,11 +68,12 @@ ShoppingCart DatabaseHandler::loadLocally(std::string id) {
         } else {
             if (line == "removedElements:") continue;
             std::istringstream iss(line);
-            std::string id;
-            if (std::getline(iss, id)) {
-                items.addRemovedElement(id);
+            std::string str;
+            if (std::getline(iss, str)) {
+                items.addRemovedElement(str);
             }
         }
     }
     return ShoppingCart(id, items);
 }
+

@@ -7,9 +7,11 @@
 #include <random>
 #include <sstream>
 #include <string>
-#include "../crdt/crdt.h"  
+#include "../crdt/crdt.h"
+#include "../utils/utils.h"
 #include "item.h"          
 
+class Utils;
 class ShoppingCart {
 public:
     // Constructors
