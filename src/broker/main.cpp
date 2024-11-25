@@ -2,7 +2,7 @@
 
 int main(){
     ReqRepBroker broker;
-    broker.Init();
+    broker.init();
 
     return 0;
 }

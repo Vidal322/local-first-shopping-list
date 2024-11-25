@@ -7,7 +7,6 @@
 #include <vector>
 #include <sstream>
 #include <unordered_set>
-#include <openssl/sha.h>
 #include <chrono>
 #include <iomanip>
 #include "shoppingCart.h"

@@ -1,5 +1,7 @@
 #include "utils.h"
 
+#include <openssl/sha.h>
+
 
 std::vector<std::string> Utils::split(const std::string &str, char delimiter) {
     std::vector<std::string> tokens;

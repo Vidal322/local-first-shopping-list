@@ -13,7 +13,7 @@ int main() {
     cart.addItem(&item1);
     cart.addItem(&item2);
     cart.addItem(&item3);
-
+    client.synchronizeCart(cart.toString());
     cart.printItems();
 
     cart.removeItem(&item2);
