@@ -8,11 +8,12 @@
 #include <iostream>
 #include "shoppingCart.h"
 #include "../utils/zhelpers.hpp"
+#include "../utils/utils.h"
 
 class Client{
 public:
     Client();
-    void synchronizeCart(const std::string& message);
+    ShoppingCart get(const std::string& key);
 private:
 };
 

@@ -88,3 +88,16 @@ std::string Utils::sha256(const std::string &str)
     }
     return ss.str();
 }
+
+unsigned long long Utils::hex_str_to_bin_str(const std::string& hex) {
+    if (hex.length() < 16) {
+        throw std::invalid_argument("Hex string is too short to represent 64 bits");
+    }
+
+    std::string truncated_hex = hex.substr(0, 16);
+    unsigned long long result = 0;
+    std::stringstream ss(truncated_hex);
+    ss >> std::hex >> result;
+
+    return result;
+}

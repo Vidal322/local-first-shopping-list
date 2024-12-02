@@ -9,7 +9,7 @@
 #include <unordered_set>
 #include <chrono>
 #include <iomanip>
-#include "shoppingCart.h"
+#include "../shopping_cart/shoppingCart.h"
 
 class ShoppingCart;
 class Utils {
@@ -20,6 +20,7 @@ public:
     static std::chrono::time_point<std::chrono::system_clock> string_to_time_point(const std::string& str);
     static ShoppingCart parseCart(const std::string& cart);
     static std::string sha256(const std::string& id);
+    static const char* hex_char_to_bin(char c);
 };
 
 #endif //G11_UTILS_H

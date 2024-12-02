@@ -13,6 +13,6 @@
 
 int main() {
     Node node("a");
-    node.replyToClient();
+    node.connect();
     return 0;
 }
