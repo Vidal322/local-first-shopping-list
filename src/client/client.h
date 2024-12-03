@@ -1,7 +1,3 @@
-//
-// Created by fgonc on 13/11/2024.
-//
-
 #ifndef G11_CLIENT_H
 #define G11_CLIENT_H
 
@@ -10,11 +6,15 @@
 #include "../utils/zhelpers.hpp"
 #include "../utils/utils.h"
 
-class Client{
+class Client {
 public:
-    Client();
-    ShoppingCart get(const std::string& key);
+    Client(int id);
+    std::string getCardId();
+    void sendRequest(const std::string& message);
+
 private:
+    int clientId;
+    ShoppingCart cart;
 };
 
-#endif //G11_CLIENT_H
+#endif // G11_CLIENT_H

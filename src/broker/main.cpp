@@ -1,9 +1,11 @@
 #include "req_repBroker.h"
 
 int main(){
+    // Start the broker
     ReqRepBroker broker;
-    broker.init();
+    std::thread brokerThread([&broker]() { broker.start(); });
+
+    brokerThread.join();
 
     return 0;
 }
-

@@ -1,69 +1,76 @@
 #include "req_repBroker.h"
 
-ReqRepBroker::ReqRepBroker() {
+ReqRepBroker::ReqRepBroker() {}
 
-}
-
-int ReqRepBroker::init() {
-    //  Prepare our context and sockets
+[[noreturn]] void ReqRepBroker::start() {
     zmq::context_t context(1);
-    zmq::socket_t frontend (context, ZMQ_ROUTER);
-    zmq::socket_t backend (context, ZMQ_DEALER);
 
+    //  Socket facing clients
+    zmq::socket_t frontend (context, ZMQ_ROUTER);
     frontend.bind("tcp://*:5559");
+
+    //  Socket facing services
+    zmq::socket_t backend (context, ZMQ_DEALER);
     backend.bind("tcp://*:5560");
 
-    //  Initialize poll set
-    zmq::pollitem_t items [] = {
-            { frontend, 0, ZMQ_POLLIN, 0 },
-            { backend, 0, ZMQ_POLLIN, 0 }
+    zmq::pollitem_t items[] = {
+            {static_cast<void*>(frontend), 0, ZMQ_POLLIN, 0},
+            {static_cast<void*>(backend), 0, ZMQ_POLLIN, 0}
     };
 
-    //  Switch messages between sockets
     while (true) {
-        zmq::message_t message;
-        int more;               //  Multipart detection
+        std::cout << workerQueue.size() << " workers available" << std::endl;
+        zmq::poll(items, 2, -1);
 
-        zmq::poll (&items [0], 2, -1);
+        // Handle messages from clients
+        if (items[0].revents & ZMQ_POLLIN) {
+            // Read client message
+            std::string client_identity = s_recv(frontend);
+            std::string empty = s_recv(frontend);
+            std::string request = s_recv(frontend);
 
-        if (items [0].revents & ZMQ_POLLIN) {
-            while (true) {
-                //  Process all parts of the message
-                frontend.recv(&message);
-                // frontend.recv(message, zmq::recv_flags::none); // new syntax
-                size_t more_size = sizeof (more);
-                frontend.getsockopt(ZMQ_RCVMORE, &more, &more_size);
-                backend.send(message, more? ZMQ_SNDMORE: 0);
-                // more = frontend.get(zmq::sockopt::rcvmore); // new syntax
-                // backend.send(message, more? zmq::send_flags::sndmore : zmq::send_flags::none);
+            // Choose a worker
+            std::string worker_identity = choose_worker();
 
-                if (!more)
-                    break;      //  Last message part
-            }
+            // Forward to the chosen worker
+            s_sendmore(backend, worker_identity);
+            s_sendmore(backend, std::string(""));
+            s_sendmore(backend, client_identity);  // Include client identity for routing back
+            s_sendmore(backend, std::string(""));
+            s_send(backend, request);
         }
-        if (items [1].revents & ZMQ_POLLIN) {
-            while (1) {
-                //  Process all parts of the message
-                backend.recv(&message);
-                size_t more_size = sizeof (more);
-                backend.getsockopt(ZMQ_RCVMORE, &more, &more_size);
-                frontend.send(message, more? ZMQ_SNDMORE: 0);
-                // more = backend.get(zmq::sockopt::rcvmore); // new syntax
-                //frontend.send(message, more? zmq::send_flags::sndmore : zmq::send_flags::none);
 
-                if (!more)
-                    break;      //  Last message part
+        // Handle messages from workers
+        if (items[1].revents & ZMQ_POLLIN) {
+            // Read worker response
+            std::string worker_identity = s_recv(backend);
+            std::string empty = s_recv(backend);
+            std::string message = s_recv(backend);
+
+            // Forward reply to the client
+            if (message == "REGISTER") {
+                // Register the worker
+                register_worker(worker_identity);
+                std::cout << "Registered worker: " << worker_identity << std::endl;
             }
         }
     }
-    return 0;
 }
 
-Node* ReqRepBroker::decideNode(unsigned long long idShoppingCart) {
-    try {
-        return nodes[idShoppingCart / sizeNode];
-    } catch (... ) {
-        return NULL;
+void ReqRepBroker::register_worker(const std::string& worker_identity) {
+    workerQueue.push_back(worker_identity);
+}
+
+std::string ReqRepBroker::choose_worker() {
+    if (workerQueue.empty()) {
+        throw std::runtime_error("No workers available for assignment");
     }
-}
 
+    // Select the current worker in the round-robin order
+    std::string selected_worker = workerQueue[0];
+
+    // Update the index for the next selection
+    //currentWorkerIndex = (currentWorkerIndex + 1) % workerQueue.size();
+
+    return selected_worker;
+}

@@ -1,5 +1,6 @@
 #include "node.h"
 #include "server.h"
+#include <thread>
 
 #define NODE_NUM 7
 
@@ -13,9 +14,20 @@
 
 
 int main() {
-    Server server(7);
-    for (auto node: server.getNodes()) {
-        node->connect();
-    }
-    return 0;
+    // Start worker nodes
+    Node node1(1);
+    Node node2(2);
+    Node node3(3);
+
+    std::thread workerThread1([&node1]() { node1.start(); });
+    sleep(1);
+    std::thread workerThread2([&node2]() { node2.start(); });
+    sleep(1);
+    std::thread workerThread3([&node3]() { node3.start(); });
+
+    sleep(5);
+
+    workerThread1.join();
+    workerThread2.join();
+    workerThread3.join();
 }

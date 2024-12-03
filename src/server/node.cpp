@@ -1,48 +1,55 @@
 #include "node.h"
 
-#include <utility>
 
-Node::Node(int id) {
+Node::Node(int id){
     this->id = id;
+    this->shoppingCarts = std::unordered_set<ShoppingCart*>();
     this->queue = std::queue<std::string>();
-    this->socket = zmq::socket_t();
 }
 
-int Node::getId() {
-    return this->id;
+void Node::addShoppingCart(ShoppingCart& cart){
+    shoppingCarts.insert(&cart);
 }
-
-zmq::socket_t& Node::getSocket() {
-    return this->socket;
-}
-
-void Node::setId(int id) { //to use this when id need to adjust because other nodes failed
-    this->id = id;
-}
-
 
 std::string Node::readQueue(){
     std::string message = queue.front();
     queue.pop();
     return message;
-}
+};
 
 void Node::writeQueue(const std::string& message){
     queue.push(message);
-}
+};
 
-[[noreturn]] void Node::connect() {
+[[noreturn]] void Node::start() {
     zmq::context_t context(1);
-    socket = zmq::socket_t(context, ZMQ_REP);
-    socket.connect("tcp://localhost:5560");
+    zmq::socket_t worker(context, ZMQ_DEALER);
+
+    // Set a unique identity for the worker
+    std::string workerId = "Worker-" + std::to_string(id);
+    worker.setsockopt(ZMQ_IDENTITY, workerId.c_str(), workerId.size());
+    worker.connect("tcp://localhost:5560");
+
+    // Send a registration message to the broker
+    std::cout << "Worker " << id << " registering..." << std::endl;
+    s_send(worker, std::to_string(this->id));
+    s_send(worker, std::string(""));
+    s_send(worker, std::string("REGISTER"));
+
     while (true) {
-        //  Wait for next request from client
-        std::string string = s_recv(socket);
-        std::cout << "Node "<< id <<" received message: " << string << std::endl;
-        // Do some 'work'
+        // Receive a message
+        std::string identity = s_recv(worker);  // Client identity
+        std::string empty = s_recv(worker);     // ZMQ sends an empty frame to separate meta data
+        std::string request = s_recv(worker);   // Actual request
+
+        std::cout << "Worker " << this->id << " received: " << request << std::endl;
+
+        // Simulate processing
         sleep(1);
-        writeQueue(string);
-        //  Send reply back to client
-        s_send(socket, std::to_string(this->queue.size()));
+
+        // Send the reply back
+        s_sendmore(worker, std::to_string(this->id));  // Worker identity
+        s_sendmore(worker, std::string(""));       // Empty frame
+        s_send(worker, "Processed by Worker " + std::to_string(this->id));
     }
 }

@@ -1,21 +1,26 @@
 #include "client.h"
 
-Client::Client() = default;
+Client::Client(int id) {
+    this->clientId = id;
+    this->cart = ShoppingCart();
+}
 
-ShoppingCart Client::get(const std::string &key) {
+std::string Client::getCardId() {
+    return this->cart.getId();
+}
+
+void Client::sendRequest(const std::string& message) {
     zmq::context_t context(1);
 
-    zmq::socket_t requester(context, ZMQ_REQ);
-    requester.connect("tcp://localhost:5559");
-    std::string operation;
+    // ROUTER socket to connect to the broker
+    zmq::socket_t client(context, ZMQ_REQ);
+    client.connect("tcp://localhost:5559");
 
-    for( int request = 0 ; request < 3 ; request++) {
+    // Send the request
+    s_send(client, "Client " + std::to_string(clientId) + ": " + message);
+    std::cout << "Client " << clientId << " sent: " << message << std::endl;
 
-        s_sendmore(requester, operation);
-        s_send (requester, key);
-        std::string string = s_recv (requester, 1); //o 1 é para dar nao ficar preso no recv, no caso do server nao responder
-
-        sleep(2);
-    }
-    throw std::exception();
+    // Receive the response
+    std::string reply = s_recv(client);
+    std::cout << "Client " << clientId << " received: " << reply << std::endl;
 }
