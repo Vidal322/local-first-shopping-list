@@ -4,13 +4,14 @@
 #include <unordered_set>
 #include <random>
 #include <algorithm>
-#include "node.cpp"
+#include "node.h"
 
 #define MAX_ID 18446744073709551615 // 2^64 - 1
 
 class Server{
   public:
     Server(int nodeCount);
+    std::unordered_set<Node*> getNodes();
 
   private:
     std::unordered_set<Node*> nodeList;

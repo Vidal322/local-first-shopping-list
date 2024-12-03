@@ -9,16 +9,16 @@
 
 class Node {
   public:
-    explicit Node(unsigned long long id);
+    explicit Node(int id);
     ~Node();
-    unsigned long long getId();
+    int getId();
     zmq::socket_t& getSocket();
-    void setId(unsigned long long id);
+    void setId(int id);
     std::string readQueue();
     void writeQueue(const std::string& message);
-    void connect();
+    [[noreturn]] void connect();
   private:
-    unsigned long long id;
+    int id;
     std::queue<std::string> queue;
     zmq::socket_t socket;
 };

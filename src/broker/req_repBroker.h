@@ -19,6 +19,7 @@ public:
     ReqRepBroker();
     int init();
     Node* getNode(int idShoppingCart);
+    Node* decideNode(unsigned long long idShoppingCart);
 private:
     std::unordered_map<int, Node*> nodes;
     long long int sizeNode; // the range that each id covers

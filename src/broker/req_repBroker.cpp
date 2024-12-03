@@ -1,6 +1,8 @@
 #include "req_repBroker.h"
 
-ReqRepBroker::ReqRepBroker() {}
+ReqRepBroker::ReqRepBroker() {
+
+}
 
 int ReqRepBroker::init() {
     //  Prepare our context and sockets
@@ -56,3 +58,12 @@ int ReqRepBroker::init() {
     }
     return 0;
 }
+
+Node* ReqRepBroker::decideNode(unsigned long long idShoppingCart) {
+    try {
+        return nodes[idShoppingCart / sizeNode];
+    } catch (... ) {
+        return NULL;
+    }
+}
+

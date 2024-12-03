@@ -74,7 +74,7 @@ ShoppingCart Utils::parseCart(const std::string& cart) {
     return {id, items};
 }
 
-std::string Utils::sha256(const std::string &str)
+std::string Utils::sha256(const std::string str)
 {
     unsigned char hash[SHA256_DIGEST_LENGTH];
     SHA256_CTX sha256;
@@ -89,7 +89,7 @@ std::string Utils::sha256(const std::string &str)
     return ss.str();
 }
 
-unsigned long long Utils::hex_str_to_bin_str(const std::string& hex) {
+unsigned long long Utils::hex_str_to_bin_str(const std::string hex) {
     if (hex.length() < 16) {
         throw std::invalid_argument("Hex string is too short to represent 64 bits");
     }

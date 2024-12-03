@@ -19,8 +19,9 @@ public:
     static std::vector<std::string> split(const std::string &str, char delimiter);
     static std::chrono::time_point<std::chrono::system_clock> string_to_time_point(const std::string& str);
     static ShoppingCart parseCart(const std::string& cart);
-    static std::string sha256(const std::string& id);
+    static std::string sha256(const std::string id);
     static const char* hex_char_to_bin(char c);
+    static unsigned long long hex_str_to_bin_str(const std::string hex);
 };
 
 #endif //G11_UTILS_H

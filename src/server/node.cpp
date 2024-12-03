@@ -2,13 +2,13 @@
 
 #include <utility>
 
-Node::Node(unsigned long long id) {
+Node::Node(int id) {
     this->id = id;
     this->queue = std::queue<std::string>();
     this->socket = zmq::socket_t();
 }
 
-unsigned long long Node::getId() {
+int Node::getId() {
     return this->id;
 }
 
@@ -16,7 +16,7 @@ zmq::socket_t& Node::getSocket() {
     return this->socket;
 }
 
-void Node::setId(unsigned long long id) { //to use this when id need to adjust because other nodes failed
+void Node::setId(int id) { //to use this when id need to adjust because other nodes failed
     this->id = id;
 }
 
@@ -31,9 +31,6 @@ void Node::writeQueue(const std::string& message){
     queue.push(message);
 }
 
-
-
-
 [[noreturn]] void Node::connect() {
     zmq::context_t context(1);
     socket = zmq::socket_t(context, ZMQ_REP);
@@ -41,7 +38,7 @@ void Node::writeQueue(const std::string& message){
     while (true) {
         //  Wait for next request from client
         std::string string = s_recv(socket);
-        std::cout << "Received message: " << string << std::endl;
+        std::cout << "Node "<< id <<" received message: " << string << std::endl;
         // Do some 'work'
         sleep(1);
         writeQueue(string);

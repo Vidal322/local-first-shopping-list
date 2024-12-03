@@ -1,4 +1,5 @@
-#include "node.cpp"
+#include "node.h"
+#include "server.h"
 
 #define NODE_NUM 7
 
@@ -12,7 +13,9 @@
 
 
 int main() {
-    Node node("a");
-    node.connect();
+    Server server(7);
+    for (auto node: server.getNodes()) {
+        node->connect();
+    }
     return 0;
 }
