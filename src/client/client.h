@@ -11,11 +11,13 @@ public:
     Client(int id);
     std::string getCardId();
     void get(const std::string& message);
+    void put(const ShoppingCart& cart);
+    ShoppingCart getCart();
 
 private:
     int clientId;
     ShoppingCart cart;
-    zmq::socket_t& connect();
+    zmq::socket_t connect(zmq::context_t& context);
     void disconnect(zmq::socket_t& client);
 };
 

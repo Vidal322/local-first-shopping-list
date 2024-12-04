@@ -16,7 +16,8 @@ int main() {
     */
 
     // Launch clients in separate threads
-    std::thread clientThread1([&client1]() { client1.get(client1.getCardId()); });
+    //std::thread clientThread1([&client1]() { client1.get(client1.getCardId()); });
+    std::thread clientThread1([&client1]() { client1.put(client1.getCart()); });
     /*
     std::thread clientThread2([&client2]() { client2.get(client2.getCardId()); });
     std::thread clientThread3([&client3]() { client3.get(client3.getCardId()); });

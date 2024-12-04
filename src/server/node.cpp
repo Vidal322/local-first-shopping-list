@@ -21,6 +21,16 @@ void Node::writeQueue(const std::string& message){
     queue.push(message);
 };
 
+ShoppingCart* Node::getShoppingCart(const std::string& cartID){
+    for (auto cart : this->shoppingCarts){
+        std::cout << "cart->getId()" << cart->getId() << std::endl;
+        if (cart->getId() == cartID){
+            return cart;
+        }
+    }
+    return nullptr;
+}
+
 [[noreturn]] void Node::start() {
     zmq::context_t context(1);
     zmq::socket_t worker(context, ZMQ_REQ);
@@ -43,9 +53,27 @@ void Node::writeQueue(const std::string& message){
 
         std::cout << "Worker " << this->id << " received: " << request << std::endl;
 
+        if( request.find("PUT") != std::string::npos){
+            ShoppingCart newCart = Utils::parseCart(request);
+
+            std::string newCartId = newCart.getId();
+
+            if(getShoppingCart(newCartId) == nullptr){
+                this->addShoppingCart(newCart);
+                s_sendmore(worker, identity);  // Client identity
+                s_sendmore(worker, std::string(""));       // Empty frame
+                s_send(worker, "Cart added by Worker " + std::to_string(this->id));
+            }
+            else{
+                s_sendmore(worker, identity);  // Client identity
+                s_sendmore(worker, std::string(""));       // Empty frame
+                s_send(worker, std::string("Cart already exists"));
+            }
+        }
+
         // Send the reply back
-        s_sendmore(worker, identity);  // Client identity
-        s_sendmore(worker, std::string(""));       // Empty frame
-        s_send(worker, "Processed by Worker " + std::to_string(this->id));
+        //s_sendmore(worker, identity);  // Client identity
+        //s_sendmore(worker, std::string(""));       // Empty frame
+        //s_send(worker, "Processed by Worker " + std::to_string(this->id));
     }
 }
