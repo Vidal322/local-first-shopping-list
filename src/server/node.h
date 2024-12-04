@@ -10,7 +10,7 @@
 class Node {
 public:
     explicit Node(int id);
-    void addShoppingCart(ShoppingCart& cart);
+    void addShoppingCart(ShoppingCart cart);
     std::string readQueue();
     void writeQueue(const std::string& message);
     [[noreturn]] void start();

@@ -7,7 +7,7 @@ Node::Node(int id){
     this->queue = std::queue<std::string>();
 }
 
-void Node::addShoppingCart(ShoppingCart& cart){
+void Node::addShoppingCart(ShoppingCart cart){
     shoppingCarts.insert(&cart);
 }
 
@@ -23,7 +23,6 @@ void Node::writeQueue(const std::string& message){
 
 ShoppingCart* Node::getShoppingCart(const std::string& cartID){
     for (auto cart : this->shoppingCarts){
-        std::cout << "cart->getId()" << cart->getId() << std::endl;
         if (cart->getId() == cartID){
             return cart;
         }
@@ -56,7 +55,7 @@ ShoppingCart* Node::getShoppingCart(const std::string& cartID){
         if( request.find("PUT") != std::string::npos){
             ShoppingCart newCart = Utils::parseCart(request);
 
-            std::string newCartId = newCart.getId();
+            std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
 
             if(getShoppingCart(newCartId) == nullptr){
                 this->addShoppingCart(newCart);
