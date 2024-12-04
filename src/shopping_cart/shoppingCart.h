@@ -36,10 +36,7 @@ public:
 
 private:
     std::string id;          // Unique ID for the shopping cart
-    AddWinSet<Item*> items;  // CRDT set of items
-
-    // Helper function to generate a unique ID for the shopping cart
-    static std::string generateUniqueId();                                 // Generates a unique ID based on current time and a random value
+    AddWinSet<Item*> items;  // CRDT set of items// Generates a unique ID based on current time and a random value
 };
 
 #endif // SHOPPING_CART_H

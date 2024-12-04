@@ -9,18 +9,28 @@ std::string Client::getCardId() {
     return this->cart.getId();
 }
 
-void Client::sendRequest(const std::string& message) {
+zmq::socket_t& Client::connect() {
     zmq::context_t context(1);
-
-    // ROUTER socket to connect to the broker
     zmq::socket_t client(context, ZMQ_REQ);
+    const std::string identity = "Client-" + Utils::generateUniqueId();
+    client.setsockopt(ZMQ_IDENTITY, identity.c_str(), identity.size());
     client.connect("tcp://localhost:5559");
 
-    // Send the request
-    s_send(client, "Client " + std::to_string(clientId) + ": " + message);
-    std::cout << "Client " << clientId << " sent: " << message << std::endl;
+    return client;
+}
 
-    // Receive the response
-    std::string reply = s_recv(client);
-    std::cout << "Client " << clientId << " received: " << reply << std::endl;
+void Client::disconnect(zmq::socket_t& client) {
+    client.close();
+}
+
+
+void Client::get(const std::string& cartID) {
+    zmq::socket_t& client = connect();
+    std::cout << "Connected to server" << std::endl;
+    for (int i=0; i < 3; i++) {
+        s_send(client, cartID);
+        std::string reply = s_recv(client);
+        std::cout << "Client " << clientId << " received: " << reply << std::endl;
+    }
+    client.close();
 }

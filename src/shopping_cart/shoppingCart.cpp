@@ -4,7 +4,7 @@
 
 // Default constructor
 ShoppingCart::ShoppingCart() {
-    this->id = generateUniqueId();
+    this->id = Utils::generateUniqueId();
     this->items = AddWinSet<Item*>();
 }
 
@@ -62,19 +62,4 @@ std::string ShoppingCart::toString() const
     ss << "ShoppingCart(Id: " << id << ")" << std::endl;
     ss << items.toString();
     return ss.str();
-}
-
-// Helper function to generate a unique ID, with SHA256
-std::string ShoppingCart::generateUniqueId() {
-    const auto now = std::chrono::system_clock::now();
-    const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
-    
-    std::random_device rd;
-    std::mt19937 generator(rd());
-    std::uniform_int_distribution<int> distribution(0, 99999);
-    const int random_value = distribution(generator);
-    
-    std::stringstream ss;
-    ss << now_ms << "_" << random_value;
-    return Utils::sha256(ss.str());
 }

@@ -25,8 +25,9 @@ ReqRepBroker::ReqRepBroker() {}
         // Handle messages from clients
         if (items[0].revents & ZMQ_POLLIN) {
             // Read client message
+            std::cout << "handling client message" << std::endl;
             std::string client_identity = s_recv(frontend);
-            std::string empty = s_recv(frontend);
+            Utils::receiveEmptyFrame(frontend);
             std::string request = s_recv(frontend);
 
             // Choose a worker
@@ -44,14 +45,20 @@ ReqRepBroker::ReqRepBroker() {}
         if (items[1].revents & ZMQ_POLLIN) {
             // Read worker response
             std::string worker_identity = s_recv(backend);
-            std::string empty = s_recv(backend);
-            std::string message = s_recv(backend);
-            std::cout <<"worker_identity: "<< worker_identity <<", empty: " << empty <<", message: "<< message << std::endl;
+            Utils::receiveEmptyFrame(backend);
+            std::string clientAdress = s_recv(backend);
             // Forward reply to the client
-            if (message == "REGISTER") {
+            if (clientAdress == "REGISTER") { // special message for worker registration, no further reception needed
                 // Register the worker
                 register_worker(worker_identity);
                 std::cout << "Registered worker: " << worker_identity << std::endl;
+            }
+            else {
+                Utils::receiveEmptyFrame(backend);
+                std::string reply = s_recv(backend);
+                s_sendmore(frontend, clientAdress);
+                s_sendmore(frontend, std::string(""));
+                s_send(frontend, reply);
             }
         }
     }

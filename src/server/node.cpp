@@ -38,13 +38,13 @@ void Node::writeQueue(const std::string& message){
     while (true) {
         // Receive a message
         std::string identity = s_recv(worker);  // Client identity
-        std::string empty = s_recv(worker);     // ZMQ sends an empty frame to separate meta data
+        Utils::receiveEmptyFrame(worker);       // Empty frame
         std::string request = s_recv(worker);   // Actual request
 
         std::cout << "Worker " << this->id << " received: " << request << std::endl;
 
         // Send the reply back
-        s_sendmore(worker, std::to_string(this->id));  // Worker identity
+        s_sendmore(worker, identity);  // Client identity
         s_sendmore(worker, std::string(""));       // Empty frame
         s_send(worker, "Processed by Worker " + std::to_string(this->id));
     }

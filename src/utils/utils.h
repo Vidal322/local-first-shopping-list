@@ -5,6 +5,7 @@
 #include <regex>
 #include <string>
 #include <vector>
+#include "../utils/zhelpers.hpp"
 #include <sstream>
 #include <unordered_set>
 #include <chrono>
@@ -22,6 +23,8 @@ public:
     static std::string sha256(const std::string id);
     static const char* hex_char_to_bin(char c);
     static unsigned long long hex_str_to_bin_str(const std::string hex);
+    static std::string generateUniqueId();
+    static void receiveEmptyFrame(zmq::socket_t& socket);
 };
 
 #endif //G11_UTILS_H

@@ -101,3 +101,23 @@ unsigned long long Utils::hex_str_to_bin_str(const std::string hex) {
 
     return result;
 }
+
+// Helper function to generate a unique ID, with SHA256
+std::string Utils::generateUniqueId() {
+    const auto now = std::chrono::system_clock::now();
+    const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+
+    std::random_device rd;
+    std::mt19937 generator(rd());
+    std::uniform_int_distribution<int> distribution(0, 99999);
+    const int random_value = distribution(generator);
+
+    std::stringstream ss;
+    ss << now_ms << "_" << random_value;
+    return sha256(ss.str());
+}
+
+void Utils::receiveEmptyFrame(zmq::socket_t& socket) {
+    std::string empty = s_recv(socket);
+    assert(empty.size() == 0);
+}
