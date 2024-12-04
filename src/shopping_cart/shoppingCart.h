@@ -21,7 +21,10 @@ public:
 
     // Getters
     std::string getId() const;                                      // Getter for the unique ID
-    AddWinSet<Item*> getItems() const;                               // Getter for the set of items
+    AddWinSet<Item*> getItems() const;
+
+    // Setters
+    void setId(std::string id);                                     // Setter for the unique ID
 
     // Modifiers
     void merge(const AddWinSet<Item*>& other);                      // Merge another ShoppingCart's items into this one

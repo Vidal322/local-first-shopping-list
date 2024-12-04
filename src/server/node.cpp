@@ -7,7 +7,7 @@ Node::Node(int id){
     this->queue = std::queue<std::string>();
 }
 
-void Node::addShoppingCart(ShoppingCart cart){
+void Node::addShoppingCart(ShoppingCart& cart){
     shoppingCarts.insert(&cart);
 }
 
@@ -22,7 +22,9 @@ void Node::writeQueue(const std::string& message){
 };
 
 ShoppingCart* Node::getShoppingCart(const std::string& cartID){
+    std::cout << "cartID" << cartID << std::endl;
     for (auto cart : this->shoppingCarts){
+        std::cout << "cart->getId()" << cart->getId() << std::endl;
         if (cart->getId() == cartID){
             return cart;
         }
@@ -52,6 +54,8 @@ ShoppingCart* Node::getShoppingCart(const std::string& cartID){
 
         std::cout << "Worker " << this->id << " received: " << request << std::endl;
 
+        std::cout << "list size" << shoppingCarts.size() << std::endl;
+
         if( request.find("PUT") != std::string::npos){
             ShoppingCart newCart = Utils::parseCart(request);
 
@@ -64,6 +68,11 @@ ShoppingCart* Node::getShoppingCart(const std::string& cartID){
                 s_send(worker, "Cart added by Worker " + std::to_string(this->id));
             }
             else{
+                getShoppingCart(newCartId)->merge(newCart.getItems());
+                auto items = getShoppingCart(newCartId)->getItems();
+
+                std::cout<< items.toString() << std::endl;
+
                 s_sendmore(worker, identity);  // Client identity
                 s_sendmore(worker, std::string(""));       // Empty frame
                 s_send(worker, std::string("Cart already exists"));

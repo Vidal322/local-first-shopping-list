@@ -3,6 +3,9 @@
 Client::Client(int id) {
     this->clientId = id;
     this->cart = ShoppingCart();
+    this->cart.setId(std::string("ab"));
+    Item item2("item3");
+    this->cart.addItem(&item2);
 }
 
 std::string Client::getCardId() {
