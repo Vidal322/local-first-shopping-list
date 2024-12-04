@@ -10,12 +10,12 @@ ReqRepBroker::ReqRepBroker() {}
     frontend.bind("tcp://*:5559");
 
     //  Socket facing services
-    zmq::socket_t backend (context, ZMQ_DEALER);
+    zmq::socket_t backend (context, ZMQ_ROUTER);
     backend.bind("tcp://*:5560");
 
     zmq::pollitem_t items[] = {
-            {static_cast<void*>(frontend), 0, ZMQ_POLLIN, 0},
-            {static_cast<void*>(backend), 0, ZMQ_POLLIN, 0}
+            {frontend, 0, ZMQ_POLLIN, 0},
+            {backend, 0, ZMQ_POLLIN, 0}
     };
 
     while (true) {
@@ -46,7 +46,7 @@ ReqRepBroker::ReqRepBroker() {}
             std::string worker_identity = s_recv(backend);
             std::string empty = s_recv(backend);
             std::string message = s_recv(backend);
-
+            std::cout <<"worker_identity: "<< worker_identity <<", empty: " << empty <<", message: "<< message << std::endl;
             // Forward reply to the client
             if (message == "REGISTER") {
                 // Register the worker

@@ -23,7 +23,7 @@ void Node::writeQueue(const std::string& message){
 
 [[noreturn]] void Node::start() {
     zmq::context_t context(1);
-    zmq::socket_t worker(context, ZMQ_DEALER);
+    zmq::socket_t worker(context, ZMQ_REQ);
 
     // Set a unique identity for the worker
     std::string workerId = "Worker-" + std::to_string(id);
@@ -32,9 +32,8 @@ void Node::writeQueue(const std::string& message){
 
     // Send a registration message to the broker
     std::cout << "Worker " << id << " registering..." << std::endl;
-    s_send(worker, std::to_string(this->id));
-    s_send(worker, std::string(""));
     s_send(worker, std::string("REGISTER"));
+    sleep(1); // Wait for the registration to complete
 
     while (true) {
         // Receive a message
@@ -43,9 +42,6 @@ void Node::writeQueue(const std::string& message){
         std::string request = s_recv(worker);   // Actual request
 
         std::cout << "Worker " << this->id << " received: " << request << std::endl;
-
-        // Simulate processing
-        sleep(1);
 
         // Send the reply back
         s_sendmore(worker, std::to_string(this->id));  // Worker identity
