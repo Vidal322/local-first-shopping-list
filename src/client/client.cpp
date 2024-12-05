@@ -1,5 +1,6 @@
 #include "client.h"
 
+#include <databaseHandler.h>
 #include <utility>
 
 Client::Client() {
@@ -30,7 +31,13 @@ void Client::get(const std::string& cartID) {
         s_sendmore(client, std::string(""));
         s_send(client, cartID);
         std::string reply = s_recv(client);
-        std::cout << "Client " << clientId << " received: " << reply << std::endl;
+        if (reply.rfind("ShoppingCart", 0) == 0){ //checks if first characters are ShoppingCart (As it is supposed to be, unless an error is sent)
+            currentCart = Utils::parseCart(reply);
+            std::cout << "Received Cart ID: " << currentCart.getId() << std::endl;
+            saveCurrentCartToLocal();
+            break;
+        }
+        std::cout << reply << std::endl;
     }
     client.close();
 }
@@ -47,3 +54,21 @@ void Client::put(const ShoppingCart& cart) {
     std::cout << "Client " << clientId << " received: " << reply << std::endl;
     client.close();
 }
+
+void Client::saveCurrentCartToLocal() {
+    DatabaseHandler::saveLocally(currentCart);
+}
+
+void Client::loadCartFromLocal(const std::string& cartID) {
+    currentCart = DatabaseHandler::loadLocally(cartID);
+}
+
+void Client::addItem(Item *item) {
+    currentCart.addItem(std::move(item));
+}
+
+void Client::removeItem(Item *item) {
+    currentCart.removeItem(std::move(item));
+}
+
+

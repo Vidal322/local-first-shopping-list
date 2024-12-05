@@ -8,6 +8,14 @@ Node::Node(int id){
     this->queue = std::queue<std::string>();
 }
 
+std::string Node::getId() const{
+    return this->id;
+}
+
+void Node::addShoppingCart(ShoppingCart& cart){
+    shoppingCarts.insert(cart);
+}
+
 std::string Node::readQueue(){
     std::string message = queue.front();
     queue.pop();
@@ -41,15 +49,14 @@ void Node::writeQueue(const std::string& message){
         std::string data = s_recv(worker); //cartId or cart, depending on the request
 
         std::cout << "Worker " << this->id << " received: " << request << std::endl;
+        std::cout << "Data: " << data << std::endl;
 
-        if(request == "PUT") {
+        if (request == "PUT") {
             dealWithPut(data, identity, worker);
-        }
-        else if(request == "GET") {
+        } else if (request == "GET") {
             dealWithGet(data, identity, worker);
-        }
-        else{
-            //sendErrorMessage(std::string("Request operation not recognized, message sent: " + request), identity,worker);
+        } else {
+            sendErrorMessage("Request operation not recognized, message sent: " + request, identity, worker);
         }
     }
 }
@@ -79,8 +86,24 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, z
         s_send(worker, std::string("Cart updated successfully"));
     }
 
+        s_sendmore(worker, clientAddr);  // Client identity
+        s_sendmore(worker, std::string(""));       // Empty frame
+        s_send(worker, std::string("Cart already exists"));
+    }
 }
 
 void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr, zmq::socket_t &worker) {
-    //ShoppingCart cart = DatabaseHandler::loadfromServer(cartId);
+    ShoppingCart cart = DatabaseHandler::loadfromServer(cartId, id);
+    if (cart.getId() == "nonexistent") {
+        return sendErrorMessage("Cart " + cart.getId() + " not found", clientAddr, worker);
+    }
+    s_sendmore(worker, clientAddr);  // Client identity
+    s_sendmore(worker, std::string(""));       // Empty frame
+    s_send(worker, cart.toString());
+}
+
+void Node::sendErrorMessage(const std::string &message, const std::string &clientAddr, zmq::socket_t &worker) {
+    s_sendmore(worker, clientAddr);  // Client identity
+    s_sendmore(worker, std::string(""));       // Empty frame
+    s_send(worker, message);
 }

@@ -10,7 +10,9 @@ class Client {
 public:
     Client();
     explicit Client(std::string id);
-    void loadCartFromLocal();
+    void loadCartFromLocal(const std::string& id);
+    void addItem(Item* item);
+    void removeItem(Item* item);
     void saveCurrentCartToLocal();
     void get(const std::string& message);
     void put(const ShoppingCart& cart);
