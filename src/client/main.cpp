@@ -18,24 +18,17 @@ int main() {
     Client client9{};
     Client client10{};
 
-    // Shopping carts
-    ShoppingCart cart1;
-    ShoppingCart cart2;
-    ShoppingCart cart3;
-
-    DatabaseHandler::saveCartonServer(cart1, "aaaaa");
-
     // Launch clients in separate threads
-    std::thread clientThread1([&client1, cart1]() { client1.get(cart1.getId()); });
-    std::thread clientThread2([&client2, cart2]() { client2.get(cart2.getId()); });
-    std::thread clientThread3([&client3, cart3]() { client3.get(cart3.getId()); });
-    std::thread clientThread4([&client4, cart1]() { client4.get(cart1.getId()); });
-    std::thread clientThread5([&client5, cart2]() { client5.get(cart2.getId()); });
-    std::thread clientThread6([&client6, cart3]() { client6.get(cart3.getId()); });
-    std::thread clientThread7([&client7, cart1]() { client7.get(cart1.getId()); });
-    std::thread clientThread8([&client8, cart2]() { client8.get(cart2.getId()); });
-    std::thread clientThread9([&client9, cart3]() { client9.get(cart3.getId()); });
-    std::thread clientThread10([&client10, cart1]() { client10.get(cart1.getId()); });
+    std::thread clientThread1([&client1]() { client1.get(std::string("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed1")); });
+    std::thread clientThread2([&client2]() { client2.get(std::string("246fb875a16dfef7e00ecd5dbe3424085c25bc75d4e809f7d9c517e6d4dbea14")); });
+    std::thread clientThread3([&client3]() { client3.get(std::string("246fb875a16dfef7e00ecd5dbe3424085c25bc75d4e809f7d9c517e6d4dbea14")); });
+    std::thread clientThread4([&client4]() { client4.get(std::string("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed1")); });
+    std::thread clientThread5([&client5]() { client5.get(std::string("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed1")); });
+    std::thread clientThread6([&client6]() { client6.get(std::string("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed1")); });
+    std::thread clientThread7([&client7]() { client7.get(std::string("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed1")); });
+    std::thread clientThread8([&client8]() { client8.get(std::string("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed1")); });
+    std::thread clientThread9([&client9]() { client9.get(std::string("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed1")); });
+    std::thread clientThread10([&client10]() { client10.get(std::string("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed1")); });
 
     // Wait for all threads to complete
     clientThread1.join();

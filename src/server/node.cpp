@@ -4,9 +4,13 @@
 
 
 Node::Node(int id){
-    this->id = id;
+    this->id = "Worker-" + std::to_string(id);
     this->shoppingCarts = std::unordered_set<ShoppingCart>();
     this->queue = std::queue<std::string>();
+}
+
+std::string Node::getId() const{
+    return this->id;
 }
 
 void Node::addShoppingCart(ShoppingCart& cart){
@@ -39,7 +43,7 @@ ShoppingCart Node::getShoppingCart(const std::string& cartID){
     zmq::socket_t worker(context, ZMQ_REQ);
 
     // Set a unique identity for the worker
-    std::string workerId = "Worker-" + std::to_string(id);
+    std::string workerId = id;
     worker.setsockopt(ZMQ_IDENTITY, workerId.c_str(), workerId.size());
     worker.connect("tcp://localhost:5560");
 
@@ -57,19 +61,14 @@ ShoppingCart Node::getShoppingCart(const std::string& cartID){
         std::string data = s_recv(worker); //cartId or cart, depending on the request
 
         std::cout << "Worker " << this->id << " received: " << request << std::endl;
+        std::cout << "Data: " << data << std::endl;
 
-        std::cout << "list size" << shoppingCarts.size() << std::endl;
-
-        switch (request){
-            case "PUT":
-                dealWithPut(data, identity, worker);
-                break;
-            case "GET":
-                dealWithGet(data, identity, worker);
-                break;
-            default:
-                sendErrorMessage(std::string("Request operation not recognized, message sent: " + request),identity, worker);
-                break;
+        if (request == "PUT") {
+            dealWithPut(data, identity, worker);
+        } else if (request == "GET") {
+            dealWithGet(data, identity, worker);
+        } else {
+            sendErrorMessage("Request operation not recognized, message sent: " + request, identity, worker);
         }
     }
 }
@@ -83,7 +82,7 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, z
         this->addShoppingCart(newCart);
         s_sendmore(worker, clientAddr);  // Client identity
         s_sendmore(worker, std::string(""));       // Empty frame
-        s_send(worker, "Cart added by Worker " + std::to_string(this->id));
+        s_send(worker, "Cart added by " + this->id);
     }
     else{
         getShoppingCart(newCartId).merge(newCart.getItems());
@@ -98,5 +97,17 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, z
 }
 
 void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr, zmq::socket_t &worker) {
-    ShoppingCart cart = DatabaseHandler::loadfromServer(cartId);
+    ShoppingCart cart = DatabaseHandler::loadfromServer(cartId, id);
+    if (cart.getId() == "nonexistent") {
+        return sendErrorMessage("Cart " + cart.getId() + " not found", clientAddr, worker);
+    }
+    s_sendmore(worker, clientAddr);  // Client identity
+    s_sendmore(worker, std::string(""));       // Empty frame
+    s_send(worker, cart.toString());
+}
+
+void Node::sendErrorMessage(const std::string &message, const std::string &clientAddr, zmq::socket_t &worker) {
+    s_sendmore(worker, clientAddr);  // Client identity
+    s_sendmore(worker, std::string(""));       // Empty frame
+    s_send(worker, message);
 }

@@ -10,6 +10,7 @@
 class Node {
 public:
     explicit Node(int id);
+    std::string getId() const;
     void addShoppingCart(ShoppingCart& cart);
     std::string readQueue();
     void writeQueue(const std::string& message);
@@ -18,7 +19,7 @@ public:
     void dealWithGet(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
     void sendErrorMessage(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
 private:
-    int id;
+    std::string id;
     std::unordered_set<ShoppingCart> shoppingCarts;
     std::queue<std::string> queue;
     ShoppingCart getShoppingCart(const std::string& cartID);
