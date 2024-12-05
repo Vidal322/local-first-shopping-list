@@ -3,12 +3,12 @@
 
 Node::Node(int id){
     this->id = id;
-    this->shoppingCarts = std::unordered_set<ShoppingCart*>();
+    this->shoppingCarts = std::unordered_set<ShoppingCart>();
     this->queue = std::queue<std::string>();
 }
 
 void Node::addShoppingCart(ShoppingCart& cart){
-    shoppingCarts.insert(&cart);
+    shoppingCarts.insert(cart);
 }
 
 std::string Node::readQueue(){
@@ -21,15 +21,15 @@ void Node::writeQueue(const std::string& message){
     queue.push(message);
 };
 
-ShoppingCart* Node::getShoppingCart(const std::string& cartID){
+ShoppingCart Node::getShoppingCart(const std::string& cartID){
     std::cout << "cartID" << cartID << std::endl;
     for (auto cart : this->shoppingCarts){
-        std::cout << "cart->getId()" << cart->getId() << std::endl;
-        if (cart->getId() == cartID){
+        std::cout << "cart->getId()" << cart.getId() << std::endl;
+        if (cart.getId() == cartID){
             return cart;
         }
     }
-    return nullptr;
+    return ShoppingCart("nonexistent", AddWinSet<Item*>());
 }
 
 [[noreturn]] void Node::start() {
@@ -61,15 +61,15 @@ ShoppingCart* Node::getShoppingCart(const std::string& cartID){
 
             std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
 
-            if(getShoppingCart(newCartId) == nullptr){
+            if(getShoppingCart(newCartId).getId() == "nonexistent"){
                 this->addShoppingCart(newCart);
                 s_sendmore(worker, identity);  // Client identity
                 s_sendmore(worker, std::string(""));       // Empty frame
                 s_send(worker, "Cart added by Worker " + std::to_string(this->id));
             }
             else{
-                getShoppingCart(newCartId)->merge(newCart.getItems());
-                auto items = getShoppingCart(newCartId)->getItems();
+                getShoppingCart(newCartId).merge(newCart.getItems());
+                auto items = getShoppingCart(newCartId).getItems();
 
                 std::cout<< items.toString() << std::endl;
 

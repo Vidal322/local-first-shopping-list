@@ -13,11 +13,11 @@
 
 class Utils;
 class ShoppingCart {
-public:
+  public:
     // Constructors
     ShoppingCart();                                                // Default constructor
     explicit ShoppingCart(AddWinSet<Item*>&& items);                         // Constructor with an rvalue set of items
-    ShoppingCart(std::string id, const AddWinSet<Item*>& items);           // Constructor with id and set of items (for loading from DB)
+    ShoppingCart(std::string&& id, const AddWinSet<Item*>& items);           // Constructor with id and set of items (for loading from DB)
 
     // Getters
     std::string getId() const;                                      // Getter for the unique ID
@@ -34,12 +34,21 @@ public:
 
     // Display
     void printItems() const;                                        // Print the items in the cart
-    std::string toString() const;                                         // Convert the shopping cart to a string
+    std::string toString() const;                                   // Convert the shopping cart to a string
+
+    bool operator==(const ShoppingCart& other) const;
 
 
-private:
+  private:
     std::string id;          // Unique ID for the shopping cart
     AddWinSet<Item*> items;  // CRDT set of items// Generates a unique ID based on current time and a random value
 };
-
+namespace std {
+    template<>
+    struct hash<ShoppingCart> {
+        size_t operator()(const ShoppingCart& cart) const {
+            return hash<std::string>()(cart.getId());
+        }
+    };
+}
 #endif // SHOPPING_CART_H

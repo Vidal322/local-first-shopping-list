@@ -71,7 +71,7 @@ ShoppingCart Utils::parseCart(const std::string& cart) {
         items.addRemovedElement(removedElement.substr(1));
     }
 
-    return {id, items};
+    return ShoppingCart(std::move(id), items);
 }
 
 std::string Utils::sha256(const std::string str)

@@ -18,16 +18,21 @@ int main() {
     Node node1(1);
     Node node2(2);
     Node node3(3);
+    Node node4(4);
+    Node node5(5);
+    Node node6(6);
 
     std::thread workerThread1([&node1]() { node1.start(); });
-    sleep(1);
     std::thread workerThread2([&node2]() { node2.start(); });
-    sleep(1);
     std::thread workerThread3([&node3]() { node3.start(); });
-
-    sleep(5);
+    std::thread workerThread4([&node4]() { node4.start(); });
+    std::thread workerThread5([&node5]() { node5.start(); });
+    std::thread workerThread6([&node6]() { node6.start(); });
 
     workerThread1.join();
     workerThread2.join();
     workerThread3.join();
+    workerThread4.join();
+    workerThread5.join();
+    workerThread6.join();
 }

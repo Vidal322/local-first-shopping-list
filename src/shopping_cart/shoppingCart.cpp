@@ -14,7 +14,7 @@ ShoppingCart::ShoppingCart(AddWinSet<Item*>&& items) {
 }
 
 // Constructor with the id and the set of items (used for loading from the database)
-ShoppingCart::ShoppingCart(std::string id, const AddWinSet<Item*>& items) {
+ShoppingCart::ShoppingCart(std::string&& id, const AddWinSet<Item*>& items) {
     this->id = std::move(id);
     this->items = items;
 }
@@ -59,6 +59,11 @@ void ShoppingCart::printItems() const {
     std::cout << "Shopping Cart Items:" << std::endl;
     items.display();
 }
+
+bool ShoppingCart::operator==(const ShoppingCart &other) const{
+    return id == other.id;
+}
+
 
 // Convert shopping cart to string
 std::string ShoppingCart::toString() const

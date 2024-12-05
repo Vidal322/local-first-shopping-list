@@ -38,8 +38,8 @@ void DatabaseHandler::save(const ShoppingCart &cart, const std::string& director
     }
 }
 
-ShoppingCart DatabaseHandler::load(const std::string& id, const std::string &directoryURL) {
-    std::string filename = directoryURL + id + ".txt";
+ShoppingCart DatabaseHandler::load(const std::string& idCart, const std::string &directoryURL) {
+    std::string filename = directoryURL + idCart + ".txt";
     std::ifstream file(filename);
     std::cout << "Path: " << std::filesystem::absolute("shoppingCart_") << std::endl;
     if (!file.is_open()) {
@@ -74,6 +74,6 @@ ShoppingCart DatabaseHandler::load(const std::string& id, const std::string &dir
             }
         }
     }
-    return ShoppingCart(id, items);
+    return {idCart.data(), items};
 }
 

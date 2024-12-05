@@ -8,13 +8,15 @@
 
 class Client {
 public:
-    Client(int id);
+    Client();
+    explicit Client(std::string id);
+    void loadCartFromLocal();
+    void saveCurrentCartToLocal();
     void get(const std::string& message);
     void put(const ShoppingCart& cart);
-    ShoppingCart getCart();
-
 private:
-    int clientId;
+    std::string clientId;
+    ShoppingCart currentCart;
     zmq::socket_t connect(zmq::context_t& context);
 };
 
