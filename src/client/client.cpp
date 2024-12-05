@@ -38,10 +38,11 @@ void Client::get(const std::string& cartID) {
 void Client::put(const ShoppingCart& cart) {
     zmq::context_t context(1);
     zmq::socket_t client = connect(context);
-
+    std::string operation = "PUT";
+    s_sendmore(client, operation);
+    s_sendmore(client, std::string(""));
     std::string cartString = cart.toString();
-    std::cout << "Client " << clientId << " sending: " << cart.getId() << std::endl;
-    s_send(client, std::string("PUT") + cartString);
+    s_send(client, cartString);
     std::string reply = s_recv(client);
     std::cout << "Client " << clientId << " received: " << reply << std::endl;
     client.close();

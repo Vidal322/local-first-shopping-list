@@ -60,7 +60,7 @@ void DatabaseHandler::save(const ShoppingCart &cart, const std::string& director
 ShoppingCart DatabaseHandler::load(const std::string& idCart, const std::string &directoryURL) {
     std::string filename = directoryURL + idCart + ".txt";
     std::ifstream file(filename);
-    std::cout << "Path: " << std::filesystem::absolute("shoppingCart_") << std::endl;
+    //std::cout << "Path: " << std::filesystem::absolute("shoppingCart_") << std::endl;
     if (!file.is_open()) {
         return {"nonexistent", AddWinSet<Item*>()};
     }
