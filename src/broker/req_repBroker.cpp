@@ -28,23 +28,21 @@ ReqRepBroker::ReqRepBroker() {}
             std::string client_identity = s_recv(frontend);
             Utils::receiveEmptyFrame(frontend);
             std::string request = s_recv(frontend);
-            std::string worker_identity;
-            std::cout << "Request received: " + request << std::endl;
-            if (request == "GET") {
-                Utils::receiveEmptyFrame(frontend);
-                std::string cartId = s_recv(frontend);
-                std::cout << "Cart ID received: " + cartId + " from " + client_identity << std::endl;
-                worker_identity = choose_worker(cartId);
+            Utils::receiveEmptyFrame(frontend);
+            std::string cartId = s_recv(frontend);
 
-            }
-            /*
+            //choose worker from algorithm
+            std::string worker_identity;
+            worker_identity = choose_worker(cartId);
             // Forward to the chosen worker
+
             s_sendmore(backend, worker_identity);
             s_sendmore(backend, std::string(""));
             s_sendmore(backend, client_identity);  // Include client identity for routing back
             s_sendmore(backend, std::string(""));
-            s_send(backend, request);
-            */
+            s_sendmore(backend, request);
+            s_sendmore(backend, std::string(""));
+            s_send(backend, cartId);
         }
 
         // Handle messages from workers

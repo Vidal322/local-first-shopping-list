@@ -14,7 +14,9 @@ public:
     std::string readQueue();
     void writeQueue(const std::string& message);
     [[noreturn]] void start();
-
+    void dealWithPut(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
+    void dealWithGet(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
+    void sendErrorMessage(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
 private:
     int id;
     std::unordered_set<ShoppingCart> shoppingCarts;

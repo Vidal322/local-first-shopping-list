@@ -1,16 +1,18 @@
 #include "client.h"
 
+#include <utility>
+
 Client::Client() {
     this->clientId = Utils::generateUniqueId();
 }
 
 Client::Client(std::string id) {
-    this->clientId = id;
+    this->clientId = std::move(id);
 }
 
 zmq::socket_t Client::connect(zmq::context_t &context) {
     zmq::socket_t client(context, ZMQ_REQ);
-    const std::string identity = "Client-" + Utils::generateUniqueId();
+    const std::string identity = "Client-" + this->clientId;
     client.setsockopt(ZMQ_IDENTITY, identity.c_str(), identity.size());
     client.connect("tcp://localhost:5559");
 
@@ -35,12 +37,7 @@ void Client::get(const std::string& cartID) {
 
 void Client::put(const ShoppingCart& cart) {
     zmq::context_t context(1);
-    zmq::socket_t client(context, ZMQ_REQ);
-    const std::string identity = "Client-" + Utils::generateUniqueId();
-    client.setsockopt(ZMQ_IDENTITY, identity.c_str(), identity.size());
-    client.connect("tcp://localhost:5559");
-
-    std::cout << "Connected to server" << std::endl;
+    zmq::socket_t client = connect(context);
 
     std::string cartString = cart.toString();
     std::cout << "Client " << clientId << " sending: " << cart.getId() << std::endl;
