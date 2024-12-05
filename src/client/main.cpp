@@ -18,6 +18,7 @@ int main() {
     Client client8{};
     Client client9{};
     Client client10{};
+     */
 
     // Shopping carts
     ShoppingCart cart1;

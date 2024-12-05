@@ -12,10 +12,6 @@ std::string Node::getId() const{
     return this->id;
 }
 
-void Node::addShoppingCart(ShoppingCart& cart){
-    shoppingCarts.insert(cart);
-}
-
 std::string Node::readQueue(){
     std::string message = queue.front();
     queue.pop();
@@ -84,11 +80,6 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, z
         s_sendmore(worker, std::string(""));
         std::cout << "here5" << std::endl;
         s_send(worker, std::string("Cart updated successfully"));
-    }
-
-        s_sendmore(worker, clientAddr);  // Client identity
-        s_sendmore(worker, std::string(""));       // Empty frame
-        s_send(worker, std::string("Cart already exists"));
     }
 }
 
