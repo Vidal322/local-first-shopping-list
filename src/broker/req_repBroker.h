@@ -15,7 +15,7 @@ public:
     ReqRepBroker();
     [[noreturn]] void start();
     void register_worker(const std::string& worker_identity);
-    std::string choose_worker();
+    std::string choose_worker(std::string cartId);
 
 private:
     std::unordered_map<int, Node*> nodes;

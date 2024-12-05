@@ -9,14 +9,11 @@
 class Client {
 public:
     Client(int id);
-    std::string getCardId();
     void get(const std::string& message);
 
 private:
     int clientId;
-    ShoppingCart cart;
-    zmq::socket_t& connect();
-    void disconnect(zmq::socket_t& client);
+    zmq::socket_t connect(zmq::context_t& context);
 };
 
 #endif // G11_CLIENT_H

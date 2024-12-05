@@ -29,16 +29,23 @@ ReqRepBroker::ReqRepBroker() {}
             std::string client_identity = s_recv(frontend);
             Utils::receiveEmptyFrame(frontend);
             std::string request = s_recv(frontend);
+            std::string worker_identity;
+            std::cout << "Request received: " + request << std::endl;
+            if (request == "GET") {
+                Utils::receiveEmptyFrame(frontend);
+                std::string cartId = s_recv(frontend);
+                std::cout << "Cart ID received: " + cartId + " from " + client_identity << std::endl;
+                worker_identity = choose_worker(cartId);
 
-            // Choose a worker
-            std::string worker_identity = choose_worker();
-
+            }
+            /*
             // Forward to the chosen worker
             s_sendmore(backend, worker_identity);
             s_sendmore(backend, std::string(""));
             s_sendmore(backend, client_identity);  // Include client identity for routing back
             s_sendmore(backend, std::string(""));
             s_send(backend, request);
+            */
         }
 
         // Handle messages from workers
@@ -64,20 +71,15 @@ ReqRepBroker::ReqRepBroker() {}
     }
 }
 
-void ReqRepBroker::register_worker(const std::string& worker_identity) {
+void ReqRepBroker::register_worker(const std::string& worker_identity) { // need to use locks to ensure data integrity
     workerQueue.push_back(worker_identity);
 }
 
-std::string ReqRepBroker::choose_worker() {
+std::string ReqRepBroker::choose_worker(std::string cartId) {
     if (workerQueue.empty()) {
         throw std::runtime_error("No workers available for assignment");
     }
-
-    // Select the current worker in the round-robin order
-    std::string selected_worker = workerQueue[0];
-
-    // Update the index for the next selection
-    //currentWorkerIndex = (currentWorkerIndex + 1) % workerQueue.size();
-
-    return selected_worker;
+    unsigned long long hash = Utils::hex_str_to_bin_str(cartId);
+    assert(hash < MAX_ID);
+    return workerQueue[hash * workerQueue.size() / MAX_ID];
 }
