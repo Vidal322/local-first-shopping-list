@@ -29,7 +29,7 @@ ShoppingCart Utils::parseCart(const std::string& cart) {
     // Extrair ID do carrinho
     auto idStart = cart.find("Id:");
     auto idEnd = cart.find('\n', idStart);
-    id = cart.substr(idStart + 3, idEnd - idStart - 3);
+    id = cart.substr(idStart + 3, idEnd - idStart - 4);
 
     // Extrair elementos
     auto elementsStart = cart.find("Elements:");

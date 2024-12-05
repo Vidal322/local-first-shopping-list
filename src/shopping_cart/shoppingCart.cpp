@@ -24,6 +24,11 @@ std::string ShoppingCart::getId() const {
     return id;
 }
 
+// Setter for id
+void ShoppingCart::setId(std::string id) {
+    this->id = std::move(id);
+}
+
 // Getter for items
 AddWinSet<Item*> ShoppingCart::getItems() const {
     return items;

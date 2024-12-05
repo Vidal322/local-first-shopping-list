@@ -10,6 +10,8 @@ class Client {
 public:
     Client(int id);
     void get(const std::string& message);
+    void put(const ShoppingCart& cart);
+    ShoppingCart getCart();
 
 private:
     int clientId;

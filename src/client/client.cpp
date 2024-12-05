@@ -14,6 +14,9 @@ zmq::socket_t Client::connect(zmq::context_t& context) {
     return client;
 }
 
+ShoppingCart Client::getCart() {
+    return this->cart;
+}
 
 void Client::get(const std::string& cartID) {
     zmq::context_t context(1);
@@ -27,5 +30,22 @@ void Client::get(const std::string& cartID) {
         std::string reply = s_recv(client);
         std::cout << "Client " << clientId << " received: " << reply << std::endl;
     }
+    client.close();
+}
+
+void Client::put(const ShoppingCart& cart) {
+    zmq::context_t context(1);
+    zmq::socket_t client(context, ZMQ_REQ);
+    const std::string identity = "Client-" + Utils::generateUniqueId();
+    client.setsockopt(ZMQ_IDENTITY, identity.c_str(), identity.size());
+    client.connect("tcp://localhost:5559");
+
+    std::cout << "Connected to server" << std::endl;
+
+    std::string cartString = cart.toString();
+    std::cout << "Client " << clientId << " sending: " << cart.getId() << std::endl;
+    s_send(client, std::string("PUT") + cartString);
+    std::string reply = s_recv(client);
+    std::cout << "Client " << clientId << " received: " << reply << std::endl;
     client.close();
 }

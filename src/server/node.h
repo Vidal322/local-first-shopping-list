@@ -19,6 +19,7 @@ private:
     int id;
     std::unordered_set<ShoppingCart*> shoppingCarts;
     std::queue<std::string> queue;
+    ShoppingCart* getShoppingCart(const std::string& cartID);
 };
 
 #endif // G11_NODE_H
