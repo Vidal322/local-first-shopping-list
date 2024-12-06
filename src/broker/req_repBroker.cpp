@@ -25,6 +25,7 @@ ReqRepBroker::ReqRepBroker() {}
         // Handle messages from clients
         if (items[0].revents & ZMQ_POLLIN) {
             // Read client message
+            std::cout <<  "Received message from frontend" << std::endl;
             std::string client_identity = s_recv(frontend);
             Utils::receiveEmptyFrame(frontend);
             std::string request = s_recv(frontend);

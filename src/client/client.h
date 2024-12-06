@@ -6,6 +6,9 @@
 #include "../utils/zhelpers.hpp"
 #include "../utils/utils.h"
 
+#define REQUEST_RETRIES 4
+#define REQUEST_TIMEOUT 1500
+
 class Client {
 public:
     Client();
@@ -19,7 +22,7 @@ public:
 private:
     std::string clientId;
     ShoppingCart currentCart;
-    zmq::socket_t connect(zmq::context_t& context);
+    static std::unique_ptr<zmq::socket_t> connect(zmq::context_t& context);
 };
 
 #endif // G11_CLIENT_H
