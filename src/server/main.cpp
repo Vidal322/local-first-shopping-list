@@ -18,7 +18,7 @@ using namespace std;
 
 int main() {
     // Start worker nodes
-    Node node1(1);
+    Node node1(5);
     ShoppingCart cart1;
     std::thread workerThread1([&node1]() { node1.start(); });
 

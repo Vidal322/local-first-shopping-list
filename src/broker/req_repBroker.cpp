@@ -29,6 +29,7 @@ ReqRepBroker::ReqRepBroker() {}
             std::string client_identity = s_recv(frontend);
             Utils::receiveEmptyFrame(frontend);
             std::string request = s_recv(frontend);
+            std::cout << request  << std::endl;
             Utils::receiveEmptyFrame(frontend);
             std::string cartId = s_recv(frontend);
 

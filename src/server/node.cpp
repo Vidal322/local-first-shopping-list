@@ -4,17 +4,12 @@
 
 
 Node::Node(int id){
-    this->id = "Worker-" + std::to_string(id);
-    this->shoppingCarts = std::unordered_set<ShoppingCart>();
+    this->id =  "Worker-" + std::to_string(id);
     this->queue = std::queue<std::string>();
 }
 
 std::string Node::getId() const{
     return this->id;
-}
-
-void Node::addShoppingCart(ShoppingCart& cart){
-    shoppingCarts.insert(cart);
 }
 
 std::string Node::readQueue(){
@@ -27,23 +22,12 @@ void Node::writeQueue(const std::string& message){
     queue.push(message);
 };
 
-ShoppingCart Node::getShoppingCart(const std::string& cartID){
-    std::cout << "cartID" << cartID << std::endl;
-    for (auto cart : this->shoppingCarts){
-        std::cout << "cart->getId()" << cart.getId() << std::endl;
-        if (cart.getId() == cartID){
-            return cart;
-        }
-    }
-    return ShoppingCart("nonexistent", AddWinSet<Item*>());
-}
-
 [[noreturn]] void Node::start() {
     zmq::context_t context(1);
     zmq::socket_t worker(context, ZMQ_REQ);
 
     // Set a unique identity for the worker
-    std::string workerId = id;
+    std::string workerId = this->id;
     worker.setsockopt(ZMQ_IDENTITY, workerId.c_str(), workerId.size());
     worker.connect("tcp://localhost:5560");
 
@@ -78,21 +62,24 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, z
 
     std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
 
-    if(getShoppingCart(newCartId).getId() == "nonexistent"){
-        this->addShoppingCart(newCart);
-        s_sendmore(worker, clientAddr);  // Client identity
-        s_sendmore(worker, std::string(""));       // Empty frame
-        s_send(worker, "Cart added by " + this->id);
-    }
-    else{
-        getShoppingCart(newCartId).merge(newCart.getItems());
-        auto items = getShoppingCart(newCartId).getItems();
+    ShoppingCart cart = DatabaseHandler::loadfromServer(newCartId, this->id);
 
-        std::cout<< items.toString() << std::endl;
-
-        s_sendmore(worker, clientAddr);  // Client identity
-        s_sendmore(worker, std::string(""));       // Empty frame
-        s_send(worker, std::string("Cart already exists"));
+    if (cart.getId() == "nonexistent"){
+        DatabaseHandler::saveCartonServer(newCart, this->id);
+        s_sendmore(worker, clientAddr);
+        s_sendmore(worker, std::string(""));
+        s_send(worker, std::string("Cart added successfully"));
+    } else {
+        std::cout << "here1" << std::endl;
+        cart.merge(newCart.getItems());
+        std::cout << "here2" << std::endl;
+        DatabaseHandler::saveCartonServer(cart, this->id);
+        std::cout << "here3" << std::endl;
+        s_sendmore(worker, clientAddr);
+        std::cout << "here4" << std::endl;
+        s_sendmore(worker, std::string(""));
+        std::cout << "here5" << std::endl;
+        s_send(worker, std::string("Cart updated successfully"));
     }
 }
 

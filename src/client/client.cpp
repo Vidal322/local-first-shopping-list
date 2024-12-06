@@ -69,8 +69,10 @@ void Client::put(const ShoppingCart& cart) {
     zmq::context_t context(1);
     auto client = connect(context);
 
+    std::string operation = "PUT";
+    s_sendmore(*client, operation);
+    s_sendmore(*client, std::string(""));
     std::string cartString = cart.toString();
-    std::cout << "Client " << clientId << " sending: " << cart.getId() << std::endl;
     s_send(*client, std::string("PUT") + cartString);
     std::string reply = s_recv(*client);
     std::cout << "Client " << clientId << " received: " << reply << std::endl;

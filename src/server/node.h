@@ -6,6 +6,7 @@
 #include <unordered_set>
 #include "../shopping_cart/shoppingCart.h"
 #include "../utils/zhelpers.hpp"
+#include "../utils/databaseHandler.h"
 
 class Node {
 public:
@@ -20,9 +21,7 @@ public:
     void sendErrorMessage(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
 private:
     std::string id;
-    std::unordered_set<ShoppingCart> shoppingCarts;
     std::queue<std::string> queue;
-    ShoppingCart getShoppingCart(const std::string& cartID);
 };
 
 #endif // G11_NODE_H
