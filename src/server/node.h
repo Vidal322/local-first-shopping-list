@@ -1,0 +1,28 @@
+#ifndef G11_NODE_H
+#define G11_NODE_H
+
+#include <iostream>
+#include <queue>
+#include <unordered_set>
+#include "../shopping_cart/shoppingCart.h"
+#include "../utils/zhelpers.hpp"
+#include "../utils/databaseHandler.h"
+
+class Node {
+public:
+    explicit Node(int id);
+    std::string getId() const;
+    void addShoppingCart(ShoppingCart& cart);
+    std::string readQueue();
+    void writeQueue(const std::string& message);
+    [[noreturn]] void start();
+    void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    void dealWithGet(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    void sendErrorMessage(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+private:
+    const std::string id;
+    std::queue<std::string> queue;
+    std::unique_ptr<zmq::socket_t> connect(zmq::context_t& context) const;
+};
+
+#endif // G11_NODE_H

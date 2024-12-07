@@ -1,31 +1,60 @@
 #include "databaseHandler.h"
+#include <filesystem>
 
 
-void DatabaseHandler::saveLocally(ShoppingCart cart) {
-    std::string filename = "../client/database/shoppingCart_" + cart.getId() + ".txt";
+void DatabaseHandler::saveLocally(const ShoppingCart& cart, const std::string& clientId) {
+    return save(cart, "../src/client/database/" + clientId +"/shoppingCart_");
+}
+
+void DatabaseHandler::saveCartonServer(const ShoppingCart &cart, const std::string& nodeId) {
+    return save(cart, "../src/server/database/" + nodeId + "/shoppingCart_");
+}
+
+ShoppingCart DatabaseHandler::loadLocally(const std::string& id, const std::string& clientId) {
+    return load(id, "../src/client/database/" + clientId +"/shoppingCart_");
+}
+
+ShoppingCart DatabaseHandler::loadfromServer(const std::string &id, const std::string& nodeId) {
+    return load(id, "../src/server/database/" + nodeId + "/shoppingCart_");
+}
+
+void DatabaseHandler::save(const ShoppingCart &cart, const std::string& directoryURL) {
+    std::string filename = directoryURL + cart.getId() + ".txt";
     std::ofstream file(filename);
-    std::cout << filename << std::endl;
 
     if (!file.is_open()) {
-        std::cerr << "Error saving data." << std::endl;
-        return;
+        std::filesystem::path dirPath = std::filesystem::path(filename).parent_path();
+        if (!exists(dirPath)) {
+            try {
+                create_directories(dirPath);
+                file.open(filename);
+            } catch (const std::filesystem::filesystem_error& e) {
+                std::cerr << "Failed to create directory: " << e.what() << std::endl;
+                return;
+            }
+        }
+        else {
+            std::cerr << "Problems creating directory" << std::endl;
+            return;
+        }
     }
     file << "elements:\n";
     for (auto item : cart.getItems().getElements()) {
         file << item.getId() << "," << Element<Item*>::time_point_to_string(item.getTimestamp()) << "," << item.getValue()->toString() << "\n";
     }
-    file << "\x1F"; // Separator between elements and removed elements
+    file << "\x1F\n"; // Separator between elements and removed elements
     file << "removedElements:\n";
     for (auto itemID : cart.getItems().getRemovedIds()) {
         file << itemID << "\n";
     }
+    file.close();
 }
 
-ShoppingCart DatabaseHandler::loadLocally(std::string id) {
-    std::string filename = "../client/database/shoppingCart_" + id + ".txt";
+ShoppingCart DatabaseHandler::load(const std::string& idCart, const std::string &directoryURL) {
+    std::string filename = directoryURL + idCart + ".txt";
     std::ifstream file(filename);
     if (!file.is_open()) {
-        throw std::runtime_error("Error loading data.");
+        return {"nonexistent", AddWinSet<Item*>()};
     }
     std::string line;
     bool readingElements = true;
@@ -50,14 +79,12 @@ ShoppingCart DatabaseHandler::loadLocally(std::string id) {
         } else {
             if (line == "removedElements:") continue;
             std::istringstream iss(line);
-            std::string id, timestamp, value;
-            if (std::getline(iss, id, ',') && std::getline(iss, timestamp, ',') && std::getline(iss, value)) {
-                //auto item = std::make_unique<Item>(std::move(value)); // TODO: ver unique_ptr -> eficiencia
-                Item* item = new Item(value); // TODO: Ver se é melhor usar rvalue
-                Element<Item*> element(std::move(item), Element<Item*>::string_to_time_point(std::move(timestamp)), id);// TODO: Temos rvalue a mais no timestamp
-                items.addRemovedElement(std::move(element));
+            std::string str;
+            if (std::getline(iss, str)) {
+                items.addRemovedElement(str);
             }
         }
     }
-    return ShoppingCart(id, items);
+    return {idCart.data(), items};
 }
+

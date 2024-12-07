@@ -4,7 +4,7 @@
 
 // Default constructor
 ShoppingCart::ShoppingCart() {
-    this->id = generateUniqueId();
+    this->id = Utils::generateUniqueId();
     this->items = AddWinSet<Item*>();
 }
 
@@ -14,7 +14,7 @@ ShoppingCart::ShoppingCart(AddWinSet<Item*>&& items) {
 }
 
 // Constructor with the id and the set of items (used for loading from the database)
-ShoppingCart::ShoppingCart(std::string id, const AddWinSet<Item*>& items) {
+ShoppingCart::ShoppingCart(std::string&& id, const AddWinSet<Item*>& items) {
     this->id = std::move(id);
     this->items = items;
 }
@@ -22,6 +22,11 @@ ShoppingCart::ShoppingCart(std::string id, const AddWinSet<Item*>& items) {
 // Getter for id
 std::string ShoppingCart::getId() const {
     return id;
+}
+
+// Setter for id
+void ShoppingCart::setId(std::string id) {
+    this->id = std::move(id);
 }
 
 // Getter for items
@@ -55,26 +60,16 @@ void ShoppingCart::printItems() const {
     items.display();
 }
 
+bool ShoppingCart::operator==(const ShoppingCart &other) const{
+    return id == other.id;
+}
+
+
 // Convert shopping cart to string
 std::string ShoppingCart::toString() const
 {
     std::stringstream ss;
     ss << "ShoppingCart(Id: " << id << ")" << std::endl;
     ss << items.toString();
-    return ss.str();
-}
-
-// Helper function to generate a unique ID
-std::string ShoppingCart::generateUniqueId() {
-    const auto now = std::chrono::system_clock::now();
-    const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
-    
-    std::random_device rd;
-    std::mt19937 generator(rd());
-    std::uniform_int_distribution<int> distribution(0, 99999);
-    const int random_value = distribution(generator);
-    
-    std::stringstream ss;
-    ss << now_ms << "_" << random_value;
     return ss.str();
 }

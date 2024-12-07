@@ -37,7 +37,7 @@ void AddWinSet<T>::display() const {
     std::cout << "{ ";
     for (const Element<T>& elem : elements) {
         if (removedIds.find(elem.getId()) == removedIds.end()) {
-            std::cout << elem.getValue() << " ";
+            std::cout << elem.getValue()->toString() << " ";
         }
     }
     std::cout << "}" << std::endl;
@@ -73,15 +73,7 @@ template <typename T>
 void AddWinSet<T>::addElement(const Element<T>&& element) {
     elements.insert(std::move(element));
 }
-template <typename T>
-void AddWinSet<T>::addRemovedElement(T&& value) { // for database loading
-    Element<T> element(std::move(value));
-    removedIds.insert(std::move(element.getId()));
-}
-template <typename T>
-void AddWinSet<T>::addRemovedElement(const Element<T>&& element) { // for database loading
-    removedIds.insert(std::move(element.getId()));
-}
+
 template <typename T>
 void AddWinSet<T>::addRemovedElement(const std::string& id) {
     removedIds.insert(id);

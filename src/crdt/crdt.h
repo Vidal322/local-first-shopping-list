@@ -8,7 +8,7 @@
 
 #include "crdt.h"
 #include "crdtElement.h"  // Include the Element header file
-#include "item.h"
+#include "../shopping_cart/item.h"
 
 template <typename T>
 class AddWinSet {
@@ -21,8 +21,6 @@ public:
     std::string toString() const;         // Converts the set to a string representation
     void addElement(T&& value);
     void addElement(const Element<T>&& element);
-    void addRemovedElement(T&& value);
-    void addRemovedElement(const Element<T>&& element);
     void addRemovedElement(const std::string& id);
     std::unordered_set<Element<T>> getElements();
     std::unordered_set<std::string> getRemovedIds();
