@@ -20,6 +20,7 @@ add_library(common_sources STATIC
 add_executable(client
         src/client/client.cpp
         src/client/main.cpp
+        src/client/menu.cpp
 )
 
 add_executable(proxy
