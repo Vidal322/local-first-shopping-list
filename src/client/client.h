@@ -18,7 +18,9 @@ public:
     void removeItem(Item* item);
     void saveCurrentCartToLocal();
     void get(const std::string& message);
-    void put(const ShoppingCart& cart);
+    void put();
+    void setCurrentCart(const ShoppingCart& cart);
+    std::string getId();
 private:
     std::string clientId;
     ShoppingCart currentCart;

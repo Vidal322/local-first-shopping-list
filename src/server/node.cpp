@@ -53,8 +53,8 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
         Utils::receiveEmptyFrame(*worker);  // Empty frame
         std::string data = s_recv(*worker); // cartId or cart, depending on the request
 
-        std::cout << this->id << " received: " << request << std::endl;
-        std::cout << "Data: " << data << std::endl;
+        //std::cout << this->id << " received: " << request << std::endl;
+        //std::cout << "Data: " << data << std::endl;
 
         if (request == "PUT") {
             dealWithPut(data, identity, std::move(worker));
@@ -73,23 +73,23 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, c
 
     ShoppingCart cart = DatabaseHandler::loadfromServer(newCartId, this->id);
 
+    std::cout << "Cart id: " << cart.getId() << std::endl;
+
     if (cart.getId() == "nonexistent"){
         DatabaseHandler::saveCartonServer(newCart, this->id);
         s_sendmore(*worker, clientAddr);
         s_sendmore(*worker, std::string(""));
         s_send(*worker, std::string("Cart added successfully"));
+        std::cout << "Cart added successfully" << std::endl;
     } else {
-        std::cout << "here1" << std::endl;
         cart.merge(newCart.getItems());
-        std::cout << "here2" << std::endl;
         DatabaseHandler::saveCartonServer(cart, this->id);
-        std::cout << "here3" << std::endl;
         s_sendmore(*worker, clientAddr);
-        std::cout << "here4" << std::endl;
         s_sendmore(*worker, std::string(""));
-        std::cout << "here5" << std::endl;
         s_send(*worker, std::string("Cart updated successfully"));
+        std::cout << "Cart updated successfully" << std::endl;
     }
+    std::cout << " " << std::endl;
 }
 
 void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr, const std::unique_ptr<zmq::socket_t> &worker) {
