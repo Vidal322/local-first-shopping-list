@@ -1,5 +1,7 @@
 #include "req_repBroker.h"
 
+#include <mutex>
+
 ReqRepBroker::ReqRepBroker() {}
 
 [[noreturn]] void ReqRepBroker::start() {
@@ -19,7 +21,6 @@ ReqRepBroker::ReqRepBroker() {}
     };
 
     while (true) {
-        std::cout << workerQueue.size() << " workers available" << std::endl;
         zmq::poll(items, 2, -1);
 
         // Handle messages from clients
@@ -49,17 +50,17 @@ ReqRepBroker::ReqRepBroker() {}
 
         // Handle messages from workers
         if (items[1].revents & ZMQ_POLLIN) {
-            // Read worker response
-            std::string worker_identity = s_recv(backend);
-            Utils::receiveEmptyFrame(backend);
+            std::cout <<  "Received message from backend" << std::endl;
+            std::string workerAdress = s_recv(backend);
             std::string clientAdress = s_recv(backend);
             // Forward reply to the client
             if (clientAdress == "REGISTER") { // special message for worker registration, no further reception needed
                 // Register the worker
-                register_worker(worker_identity);
-                std::cout << "Registered worker: " << worker_identity << std::endl;
+                register_worker(workerAdress);
+                std::cout << "Registered worker: " << workerAdress << std::endl;
             }
             else {
+                std::cout << "Received client address from worker:" + clientAdress << std::endl;
                 Utils::receiveEmptyFrame(backend);
                 std::string reply = s_recv(backend);
                 s_sendmore(frontend, clientAdress);
@@ -71,6 +72,7 @@ ReqRepBroker::ReqRepBroker() {}
 }
 
 void ReqRepBroker::register_worker(const std::string& worker_identity) { // need to use locks to ensure data integrity
+    workerQueue.erase(std::remove(workerQueue.begin(), workerQueue.end(), worker_identity), workerQueue.end()); // remove worker if already registered
     workerQueue.push_back(worker_identity);
 }
 

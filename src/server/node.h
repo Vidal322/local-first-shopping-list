@@ -16,12 +16,13 @@ public:
     std::string readQueue();
     void writeQueue(const std::string& message);
     [[noreturn]] void start();
-    void dealWithPut(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
-    void dealWithGet(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
-    void sendErrorMessage(const std::string& message, const std::string& clientAddr, zmq::socket_t& worker);
+    void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    void dealWithGet(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    void sendErrorMessage(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
 private:
-    std::string id;
+    const std::string id;
     std::queue<std::string> queue;
+    std::unique_ptr<zmq::socket_t> connect(zmq::context_t& context) const;
 };
 
 #endif // G11_NODE_H

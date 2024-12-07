@@ -27,7 +27,6 @@ void Client::get(const std::string& cartID) {
     zmq::context_t context(1);
     auto client = connect(context);
     std::string operation = "GET";
-    std::cout << "Cart ID: " << cartID << std::endl;
     int retries_left = REQUEST_RETRIES;
     while (retries_left > 0) {
         s_sendmore(*client, operation);
@@ -79,11 +78,11 @@ void Client::put(const ShoppingCart& cart) {
 }
 
 void Client::saveCurrentCartToLocal() {
-    DatabaseHandler::saveLocally(currentCart);
+    DatabaseHandler::saveLocally(currentCart, clientId);
 }
 
 void Client::loadCartFromLocal(const std::string& cartID) {
-    currentCart = DatabaseHandler::loadLocally(cartID);
+    currentCart = DatabaseHandler::loadLocally(cartID, clientId);
 }
 
 void Client::addItem(Item *item) {

@@ -2,46 +2,39 @@
 #include <filesystem>
 
 
-void DatabaseHandler::saveLocally(const ShoppingCart& cart) {
-    save(cart, "../src/client/database/shoppingCart_");
+void DatabaseHandler::saveLocally(const ShoppingCart& cart, const std::string& clientId) {
+    return save(cart, "../src/client/database/" + clientId +"/shoppingCart_");
 }
 
 void DatabaseHandler::saveCartonServer(const ShoppingCart &cart, const std::string& nodeId) {
-    save(cart, "../src/server/database/" + nodeId + "/shoppingCart_", true);
+    return save(cart, "../src/server/database/" + nodeId + "/shoppingCart_");
 }
 
-ShoppingCart DatabaseHandler::loadLocally(const std::string& id) {
-    return load(id, "../src/client/database/shoppingCart_");
+ShoppingCart DatabaseHandler::loadLocally(const std::string& id, const std::string& clientId) {
+    return load(id, "../src/client/database/" + clientId +"/shoppingCart_");
 }
 
 ShoppingCart DatabaseHandler::loadfromServer(const std::string &id, const std::string& nodeId) {
     return load(id, "../src/server/database/" + nodeId + "/shoppingCart_");
 }
 
-void DatabaseHandler::save(const ShoppingCart &cart, const std::string& directoryURL, bool canCreateDir) {
+void DatabaseHandler::save(const ShoppingCart &cart, const std::string& directoryURL) {
     std::string filename = directoryURL + cart.getId() + ".txt";
     std::ofstream file(filename);
 
     if (!file.is_open()) {
-        if (canCreateDir) { // folder can not exist, so need to create it first and then create a file there
-            std::filesystem::path dirPath = std::filesystem::path(filename).parent_path();
-
-            if (!exists(dirPath)) {
-                try {
-                    create_directories(dirPath);
-                    file.open(filename);
-                } catch (const std::filesystem::filesystem_error& e) {
-                    std::cerr << "Failed to create directory: " << e.what() << std::endl;
-                    return;
-                }
-            }
-            else {
-                std::cerr << "Problems creating directory" << std::endl;
+        std::filesystem::path dirPath = std::filesystem::path(filename).parent_path();
+        if (!exists(dirPath)) {
+            try {
+                create_directories(dirPath);
+                file.open(filename);
+            } catch (const std::filesystem::filesystem_error& e) {
+                std::cerr << "Failed to create directory: " << e.what() << std::endl;
                 return;
             }
         }
         else {
-            std::cerr << "Error saving data." << std::endl;
+            std::cerr << "Problems creating directory" << std::endl;
             return;
         }
     }

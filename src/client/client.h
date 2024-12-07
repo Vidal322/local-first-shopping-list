@@ -7,7 +7,7 @@
 #include "../utils/utils.h"
 
 #define REQUEST_RETRIES 4
-#define REQUEST_TIMEOUT 1500
+#define REQUEST_TIMEOUT 2500
 
 class Client {
 public:

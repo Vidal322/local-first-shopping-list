@@ -6,6 +6,8 @@
 #include <queue>
 #include <iostream>
 #include <map>
+#include <mutex>
+
 #include "../server/node.h"
 
 #define MAX_ID 18446744073709551615 // 2^64 - 1
@@ -21,6 +23,7 @@ private:
     std::unordered_map<int, Node*> nodes;
     long long int sizeNode; // the range that each id covers
     std::vector<std::string> workerQueue;
+    std::mutex workerQueueMutex; // to use with the workerQueue, to lock it when adding or removing workers
     size_t currentWorkerIndex = 0;
 };
 
