@@ -64,17 +64,43 @@ void Client::get(const std::string& cartID) {
     }
 }
 
-void Client::put(const ShoppingCart& cart) {
+void Client::put() {
     zmq::context_t context(1);
     auto client = connect(context);
-
     std::string operation = "PUT";
-    s_sendmore(*client, operation);
-    s_sendmore(*client, std::string(""));
-    std::string cartString = cart.toString();
-    s_send(*client, std::string("PUT") + cartString);
-    std::string reply = s_recv(*client);
-    std::cout << "Client " << clientId << " received: " << reply << std::endl;
+    int retries_left = REQUEST_RETRIES;
+    while (retries_left > 0) {
+        s_sendmore(*client, operation);
+        s_sendmore(*client, std::string(""));
+        s_send(*client, currentCart.toString());
+        bool expectReply = true;
+        while (expectReply) {
+            //  Poll socket for a reply, with timeout
+            zmq::pollitem_t items[] = {
+                { *client, 0, ZMQ_POLLIN, 0 } };
+            zmq::poll (&items[0], 1, REQUEST_TIMEOUT);
+
+            if (items[0].revents & ZMQ_POLLIN) {
+                std::string reply = s_recv(*client);
+                if (reply.compare(0, 4, "Cart") == 0){ //checks if first characters are Cart (As it is supposed to be, unless an error is sent)
+                    std::cout << "Saved Cart ID: " << currentCart.getId() << std::endl;
+                    retries_left = 0; // can close the socket, since we received the correct Response
+                    break;
+                }
+                std::cout << "Retrying: Reply does not match a cart, retrying" << std::endl;
+            }
+            else if (--retries_left == 0) {
+                std::cout << "Error: Server seems to be offline, abandoning." << std::endl;
+                break;
+            }
+            else {
+                std::cout << "Retrying: No response from server, retrying" << std::endl;
+                //  Old socket will be confused; close it and open a new one
+                client = connect(context); //It is a unique pointer, so no need to delete it
+                break;
+            }
+        }
+    }
 }
 
 void Client::saveCurrentCartToLocal() {
@@ -93,4 +119,11 @@ void Client::removeItem(Item *item) {
     currentCart.removeItem(std::move(item));
 }
 
+void Client::setCurrentCart(const ShoppingCart &cart) {
+    currentCart = cart;
+}
+
+std::string Client::getId() {
+    return clientId;
+}
 
