@@ -1,9 +1,11 @@
 #include "server.h"
 
 Server::Server(int nodeCount){
-    this->nodeCount = nodeCount;
-    for(int i=0; i<nodeCount; i++){
-        nodeList.insert(new Node(i));
+    std::vector<std::thread> workerThreads;
+    for (int i = 0; i < nodeCount; i++) {
+        Node* node = new Node(i);
+        workerThreads.emplace_back([&node]() { node->start(); });
+        nodeList.insert(node);
     }
 }
 

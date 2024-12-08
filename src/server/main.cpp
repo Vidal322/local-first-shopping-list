@@ -16,11 +16,12 @@
 
 using namespace std;
 
-int main() {
+int main(int argc, char* argv[]) {
     // Start worker nodes
-    Node node1(1);
-    ShoppingCart cart1;
-    std::thread workerThread1([&node1]() { node1.start(); });
-
-    workerThread1.join();
+    std::vector<std::thread> workerThreads;
+    std::vector <Node*> nodeList;
+    for (int i = 0; i < NODE_NUM; i++) {
+        Node* node = new Node(i);
+        workerThreads.emplace_back([&node]() { node->start(); });
+    }
 }

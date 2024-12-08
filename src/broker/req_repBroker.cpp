@@ -73,7 +73,7 @@ ReqRepBroker::ReqRepBroker() {}
 
 void ReqRepBroker::register_worker(const std::string& worker_identity) { // need to use locks to ensure data integrity
     workerQueue.erase(std::remove(workerQueue.begin(), workerQueue.end(), worker_identity), workerQueue.end()); // remove worker if already registered
-    workerQueue.push_back(worker_identity);
+    workerQueue.insert(worker_identity);
 }
 
 std::string ReqRepBroker::choose_worker(std::string cartId) {
@@ -82,5 +82,7 @@ std::string ReqRepBroker::choose_worker(std::string cartId) {
     }
     unsigned long long hash = Utils::hex_str_to_bin_str(cartId);
     assert(hash < MAX_ID);
-    return workerQueue[hash * workerQueue.size() / MAX_ID];
+    auto it = workerQueue.begin();
+    std::advance(it, hash * workerQueue.size() / MAX_ID);
+    return *it;
 }

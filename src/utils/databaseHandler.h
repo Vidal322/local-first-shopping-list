@@ -9,13 +9,12 @@
 
 class DatabaseHandler{
 public:
-    static void saveLocally(const ShoppingCart& cart, const std::string& clientId);
-    static ShoppingCart loadLocally(const std::string& id, const std::string& clientId);
-    static void saveCartonServer(const ShoppingCart& cart, const std::string& nodeId);
-    static ShoppingCart loadfromServer(const std::string& id, const std::string& nodeId);
+    DatabaseHandler();
+    DatabaseHandler(std::string id);
+    void save(const ShoppingCart& cart);
+    ShoppingCart load(const std::string& id);
 private:
-    static void save(const ShoppingCart& cart, const std::string& directoryURL);
-    static ShoppingCart load(const std::string& id, const std::string& directoryURL);
+    std::string url; // URL of the database
 };
 
 #endif

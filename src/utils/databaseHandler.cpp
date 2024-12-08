@@ -1,25 +1,12 @@
 #include "databaseHandler.h"
 #include <filesystem>
 
-
-void DatabaseHandler::saveLocally(const ShoppingCart& cart, const std::string& clientId) {
-    return save(cart, "../src/client/database/" + clientId +"/shoppingCart_");
+DatabaseHandler::DatabaseHandler(std::string url) {
+    this->url = std::move(url);
 }
 
-void DatabaseHandler::saveCartonServer(const ShoppingCart &cart, const std::string& nodeId) {
-    return save(cart, "../src/server/database/" + nodeId + "/shoppingCart_");
-}
-
-ShoppingCart DatabaseHandler::loadLocally(const std::string& id, const std::string& clientId) {
-    return load(id, "../src/client/database/" + clientId +"/shoppingCart_");
-}
-
-ShoppingCart DatabaseHandler::loadfromServer(const std::string &id, const std::string& nodeId) {
-    return load(id, "../src/server/database/" + nodeId + "/shoppingCart_");
-}
-
-void DatabaseHandler::save(const ShoppingCart &cart, const std::string& directoryURL) {
-    std::string filename = directoryURL + cart.getId() + ".txt";
+void DatabaseHandler::save(const ShoppingCart &cart) {
+    std::string filename = url + cart.getId() + ".txt";
     std::ofstream file(filename);
 
     if (!file.is_open()) {
@@ -50,8 +37,8 @@ void DatabaseHandler::save(const ShoppingCart &cart, const std::string& director
     file.close();
 }
 
-ShoppingCart DatabaseHandler::load(const std::string& idCart, const std::string &directoryURL) {
-    std::string filename = directoryURL + idCart + ".txt";
+ShoppingCart DatabaseHandler::load(const std::string& idCart) {
+    std::string filename = url + idCart + ".txt";
     std::ifstream file(filename);
     if (!file.is_open()) {
         return {"nonexistent", AddWinSet<Item*>()};

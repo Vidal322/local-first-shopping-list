@@ -3,23 +3,13 @@
 #include <databaseHandler.h>
 
 
-Node::Node(int id): id("Worker-" + std::to_string(id)) {
-    this->queue = std::queue<std::string>();
+Node::Node(int id): id("Worker-" + std::to_string(id)), databaseHandler("../src/server/database/Worker-" + std::to_string(id) + "/shoppingCart_") {
+    this->databaseHandler = DatabaseHandler(this->id);
 }
 
 std::string Node::getId() const{
     return this->id;
 }
-
-std::string Node::readQueue(){
-    std::string message = queue.front();
-    queue.pop();
-    return message;
-};
-
-void Node::writeQueue(const std::string& message){
-    queue.push(message);
-};
 
 std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
 
@@ -71,19 +61,19 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, c
 
     std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
 
-    ShoppingCart cart = DatabaseHandler::loadfromServer(newCartId, this->id);
+    ShoppingCart cart = databaseHandler.load(newCartId);
 
     std::cout << "Cart id: " << cart.getId() << std::endl;
 
     if (cart.getId() == "nonexistent"){
-        DatabaseHandler::saveCartonServer(newCart, this->id);
+        databaseHandler.save(newCart);
         s_sendmore(*worker, clientAddr);
         s_sendmore(*worker, std::string(""));
         s_send(*worker, std::string("Cart added successfully"));
         std::cout << "Cart added successfully" << std::endl;
     } else {
         cart.merge(newCart.getItems());
-        DatabaseHandler::saveCartonServer(cart, this->id);
+        databaseHandler.save(cart);
         s_sendmore(*worker, clientAddr);
         s_sendmore(*worker, std::string(""));
         s_send(*worker, std::string("Cart updated successfully"));
@@ -93,7 +83,7 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, c
 }
 
 void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr, const std::unique_ptr<zmq::socket_t> &worker) {
-    ShoppingCart cart = DatabaseHandler::loadfromServer(cartId, id);
+    ShoppingCart cart = databaseHandler.load(cartId);
     if (cart.getId() == "nonexistent") {
         sendErrorMessage("Cart " + cart.getId() + " not found", clientAddr, worker);
     }
