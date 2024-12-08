@@ -103,11 +103,11 @@ void Client::put() {
 }
 
 void Client::saveCurrentCartToLocal() {
-    databaseHandler.save(currentCart, clientId);
+    databaseHandler.save(currentCart);
 }
 
 void Client::loadCartFromLocal(const std::string& cartID) {
-    currentCart = DatabaseHandler::loadLocally(cartID, clientId);
+    currentCart = databaseHandler.load(cartID);
 }
 
 void Client::addItem(Item *item) {
