@@ -1,6 +1,7 @@
 #include "node.h"
 
 #include <databaseHandler.h>
+#include <chrono>
 #include <thread>
 
 
@@ -31,59 +32,50 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     auto worker = connect(context);
 
     // Send a registration message to the broker
-    std::cout <<  id << " registering..." << std::endl;
+    std::cout << id << " registering..." << std::endl;
     sleep(1); // Wait for the registration to complete
 
     while (true) {
-        // Receive a message
-        Utils::receiveEmptyFrame(*worker);
-        std::cout << "Received something" << std::endl;
-        std::string identity = s_recv(*worker);  // Client identity
-        Utils::receiveEmptyFrame(*worker);       // Empty frame
-        std::string request = s_recv(*worker);   // Actual request
-        Utils::receiveEmptyFrame(*worker);  // Empty frame
-        std::string data = s_recv(*worker); // cartId or cart, depending on the request
+        zmq::pollitem_t items[] = {
+            { *worker, 0, ZMQ_POLLIN, 0 }
+        };
+
+        zmq::poll(items, 1, -1);
+
+        if (items[0].revents & ZMQ_POLLIN) {
+            // Process messages from the broker
+            Utils::receiveEmptyFrame(*worker);
+            std::string identity = s_recv(*worker);  // Client identity
+            Utils::receiveEmptyFrame(*worker);       // Empty frame
+            std::string request = s_recv(*worker);   // Actual request
+            Utils::receiveEmptyFrame(*worker);  // Empty frame
+            std::string data = s_recv(*worker); // cartId or cart, depending on the request
 
         //std::cout << this->id << " received: " << request << std::endl;
         //std::cout << "Data: " << data << std::endl;
 
         if (request == "PUT") {
-            dealWithPut(data, identity, worker);
+            dealWithPut(data, identity, std::move(worker));
         } else if (request == "GET") {
-            dealWithGet(data, identity, worker);
+            dealWithGet(data, identity, std::move(worker));
         } else {
-            sendErrorMessage("Request operation not recognized, message sent: " + request, identity, worker);
+            sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
         }
     }
 }
-
-void Node::listenForReplicas(const std::string& port) {
-    zmq::context_t context(1);
-    auto socket = std::make_unique<zmq::socket_t>(context, ZMQ_DEALER);
-    socket->bind("tcp://localhost:" + port);
-    while (true) {
-        std::string operation = s_recv(*socket);
-        Utils::receiveEmptyFrame(*socket);
-        std::string data = s_recv(*socket);
-        if (operation == "PUT") {
-            dealWithPut(data, "", socket);
-        }
-        else if (operation == "GET") {
-            dealWithGet(data, "", socket);
-        }
-        else {
-            sendErrorMessage("Request operation not recognized, message sent: " + operation, "", socket);
-        }
-
-    }
+void Node::handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const
+{
+    // Respond with an "isAlive" message to let the broker know the node is still alive
+    std::cout << id << " responding to isAlive request from broker." << std::endl;
+    s_sendmore(*worker, brokerAddr);
+    s_sendmore(*worker, std::string(""));
+    s_send(*worker, std::string("isAlive"));
 }
-
-
 
 void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) {
-    ShoppingCart newCart = Utils::parseCart(data);
+    const ShoppingCart newCart = Utils::parseCart(data);
 
-    std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
+    const std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
 
     ShoppingCart cart = databaseHandler.load(newCartId);
 
