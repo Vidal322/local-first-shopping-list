@@ -2,10 +2,13 @@ cmake_minimum_required(VERSION 3.22)
 project(g11)
 
 set(CMAKE_CXX_STANDARD 17)
-find_package(OpenSSL REQUIRED)
 
-# Add main include directories
-include_directories(src/crdt src/shopping_cart src/utils)
+# Find OpenSSL and ZeroMQ
+find_package(OpenSSL REQUIRED)
+set(ZeroMQ_LIBRARY /lib/x86_64-linux-gnu/libzmq.so)
+
+# Add include directories
+include_directories(src/crdt src/shopping_cart src/utils src/broker)
 
 # Add shared library for common source files
 add_library(common_sources STATIC
@@ -22,11 +25,6 @@ add_executable(client
         src/client/main.cpp
 )
 
-add_executable(proxy
-        src/proxy/api.cpp
-        src/proxy/main.cpp
-)
-
 add_executable(server
         src/server/server.cpp
         src/server/node.cpp
@@ -36,23 +34,16 @@ add_executable(server
 add_executable(broker
         src/broker/main.cpp
         src/broker/req_repBroker.cpp
+        src/broker/broker.cpp
+        src/broker/broker.h
 )
 
-# Link the common library to all executables
+# Link libraries to executables
 target_link_libraries(client PRIVATE common_sources ${ZeroMQ_LIBRARY} OpenSSL::Crypto)
-target_link_libraries(proxy PRIVATE common_sources OpenSSL::Crypto)
 target_link_libraries(server PRIVATE common_sources ${ZeroMQ_LIBRARY} OpenSSL::Crypto)
 target_link_libraries(broker PRIVATE common_sources ${ZeroMQ_LIBRARY} OpenSSL::Crypto)
 
-# Include directories for each executable
-target_include_directories(client PRIVATE src/crdt src/shopping_cart src/utils)
-target_include_directories(proxy PRIVATE src/crdt src/shopping_cart src/utils)
-target_include_directories(server PRIVATE src/crdt src/shopping_cart src/utils)
-
-
-set(ZeroMQ_LIBRARY /lib/x86_64-linux-gnu/libzmq.so)
-set(CZMQ_LIBRARY /lib/x86_64-linux-gnu/libczmq.so)
-target_link_libraries(proxy PRIVATE ${ZeroMQ_LIBRARY})
-target_link_libraries(broker PRIVATE ${ZeroMQ_LIBRARY} ${CZMQ_LIBRARY})
+# Link ZeroMQ libraries
+target_link_libraries(broker PRIVATE ${ZeroMQ_LIBRARY})
 target_link_libraries(server PRIVATE ${ZeroMQ_LIBRARY})
 target_link_libraries(client PRIVATE ${ZeroMQ_LIBRARY})

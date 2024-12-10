@@ -3,7 +3,6 @@
 
 #include <iostream>
 #include <queue>
-#include <unordered_set>
 #include "../shopping_cart/shoppingCart.h"
 #include "../utils/zhelpers.hpp"
 #include "../utils/databaseHandler.h"
@@ -16,9 +15,10 @@ public:
     std::string readQueue();
     void writeQueue(const std::string& message);
     [[noreturn]] void start();
-    void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) const;
     void dealWithGet(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
     void sendErrorMessage(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    void handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const;
 private:
     const std::string id;
     std::queue<std::string> queue;

@@ -1,6 +1,8 @@
 #include "node.h"
 
 #include <databaseHandler.h>
+#include <chrono>
+#include <thread>
 
 
 Node::Node(int id): id("Worker-" + std::to_string(id)) {
@@ -35,41 +37,58 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     return worker;
 }
 
-[[noreturn]] void Node::start() {
+void Node::start() {
     zmq::context_t context(1);
     auto worker = connect(context);
 
     // Send a registration message to the broker
-    std::cout <<  id << " registering..." << std::endl;
+    std::cout << id << " registering..." << std::endl;
     sleep(1); // Wait for the registration to complete
 
     while (true) {
-        // Receive a message
-        Utils::receiveEmptyFrame(*worker);
-        std::cout << "Received something" << std::endl;
-        std::string identity = s_recv(*worker);  // Client identity
-        Utils::receiveEmptyFrame(*worker);       // Empty frame
-        std::string request = s_recv(*worker);   // Actual request
-        Utils::receiveEmptyFrame(*worker);  // Empty frame
-        std::string data = s_recv(*worker); // cartId or cart, depending on the request
+        zmq::pollitem_t items[] = {
+            { *worker, 0, ZMQ_POLLIN, 0 }
+        };
 
-        //std::cout << this->id << " received: " << request << std::endl;
-        //std::cout << "Data: " << data << std::endl;
+        zmq::poll(items, 1, -1);
 
-        if (request == "PUT") {
-            dealWithPut(data, identity, std::move(worker));
-        } else if (request == "GET") {
-            dealWithGet(data, identity, std::move(worker));
-        } else {
-            sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
+        if (items[0].revents & ZMQ_POLLIN) {
+            // Process messages from the broker
+            Utils::receiveEmptyFrame(*worker);
+            std::string identity = s_recv(*worker);  // Client identity
+            Utils::receiveEmptyFrame(*worker);       // Empty frame
+            std::string request = s_recv(*worker);   // Actual request
+            Utils::receiveEmptyFrame(*worker);  // Empty frame
+            std::string data = s_recv(*worker); // cartId or cart, depending on the request
+
+            if (request == "PUT") {
+                dealWithPut(data, identity, worker);
+            } else if (request == "GET") {
+                dealWithGet(data, identity, worker);
+            } else if (request == "isAlive") {
+                // Respond to the broker's isAlive request
+                handleIsAliveRequest(identity, worker);
+            } else {
+                sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
+            }
         }
     }
 }
 
-void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) {
-    ShoppingCart newCart = Utils::parseCart(data);
+void Node::handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const
+{
+    // Respond with an "isAlive" message to let the broker know the node is still alive
+    std::cout << id << " responding to isAlive request from broker." << std::endl;
+    s_sendmore(*worker, brokerAddr);
+    s_sendmore(*worker, std::string(""));
+    s_send(*worker, std::string("isAlive"));
+}
 
-    std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
+void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) const
+{
+    const ShoppingCart newCart = Utils::parseCart(data);
+
+    const std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
 
     ShoppingCart cart = DatabaseHandler::loadfromServer(newCartId, this->id);
 

@@ -10,7 +10,7 @@
 
 class Server{
   public:
-    Server(int nodeCount);
+    explicit Server(int nodeCount);
     std::unordered_set<Node*> getNodes();
 
   private:
