@@ -4,8 +4,34 @@
 DatabaseHandler::DatabaseHandler(std::string url) {
     this->url = std::move(url);
 }
-
 void DatabaseHandler::save(const ShoppingCart &cart) {
+    std::string fileContent = buildFileContent(cart);
+
+    { //TODO use locks in here, so that the file is not written by multiple threads at the same time (when everything is done)
+        writeToFile(cart, fileContent);
+    }
+}
+
+std::string DatabaseHandler::buildFileContent(const ShoppingCart &cart) {
+    std::ostringstream fileContent;
+    fileContent << "elements:\n";
+    for (auto item : cart.getItems().getElements()) {
+        fileContent << item.getId() << ","
+                    << Element<Item*>::time_point_to_string(item.getTimestamp()) << ","
+                    << item.getValue()->toString() << "\n";
+    }
+
+    fileContent << "\x1F\n"; // Separator between elements and removed elements
+
+    fileContent << "removedElements:\n";
+    for (auto itemID : cart.getItems().getRemovedIds()) {
+        fileContent << itemID << "\n";
+    }
+
+    return fileContent.str();
+}
+
+void DatabaseHandler::writeToFile(const ShoppingCart &cart, const std::string &fileContent) const {
     std::string filename = url + cart.getId() + ".txt";
     std::ofstream file(filename);
 
@@ -15,31 +41,25 @@ void DatabaseHandler::save(const ShoppingCart &cart) {
             try {
                 create_directories(dirPath);
                 file.open(filename);
-            } catch (const std::filesystem::filesystem_error& e) {
+            } catch (const std::filesystem::filesystem_error &e) {
                 std::cerr << "Failed to create directory: " << e.what() << std::endl;
                 return;
             }
-        }
-        else {
+        } else {
             std::cerr << "Problems creating directory" << std::endl;
             return;
         }
     }
-    file << "elements:\n";
-    for (auto item : cart.getItems().getElements()) {
-        file << item.getId() << "," << Element<Item*>::time_point_to_string(item.getTimestamp()) << "," << item.getValue()->toString() << "\n";
-    }
-    file << "\x1F\n"; // Separator between elements and removed elements
-    file << "removedElements:\n";
-    for (auto itemID : cart.getItems().getRemovedIds()) {
-        file << itemID << "\n";
-    }
+    file << fileContent;
     file.close();
 }
 
 ShoppingCart DatabaseHandler::load(const std::string& idCart) {
     std::string filename = url + idCart + ".txt";
-    std::ifstream file(filename);
+    std::ifstream file;
+    { //TODO use locks in here, so that the file is not read by multiple threads at the same time (when everything is done)
+        file.open(filename);
+    }
     if (!file.is_open()) {
         return {"nonexistent", AddWinSet<Item*>()};
     }
@@ -59,8 +79,8 @@ ShoppingCart DatabaseHandler::load(const std::string& idCart) {
             std::string id, timestamp, value;
             if (std::getline(iss, id, ',') && std::getline(iss, timestamp, ',') && std::getline(iss, value)) {
                 //auto item = std::make_unique<Item>(std::move(value)); // Create Item as unique_ptr
-                Item* item = new Item(value); // TODO: Ver se é melhor usar rvalue
-                Element<Item*> element(std::move(item), Element<Item*>::string_to_time_point(std::move(timestamp)), id); // TODO: Temos rvalue a mais no timestamp
+                Item* item = new Item(value);
+                Element element(std::move(item), Element<Item*>::string_to_time_point(std::move(timestamp)), id);
                 items.addElement(std::move(element));
             }
         } else {

@@ -6,6 +6,7 @@
 #include <fstream>
 #include <sstream>
 #include <filesystem>
+#include <mutex>
 
 class DatabaseHandler{
 public:
@@ -15,6 +16,9 @@ public:
     ShoppingCart load(const std::string& id);
 private:
     std::string url; // URL of the database
+    std::mutex fileMutex; // Mutex to lock the file when writing to it
+    std::string buildFileContent(const ShoppingCart& cart);
+    void writeToFile(const ShoppingCart& cart, const std::string& fileContent) const;
 };
 
 #endif

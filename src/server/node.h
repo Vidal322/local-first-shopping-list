@@ -2,6 +2,7 @@
 #define G11_NODE_H
 
 #include <iostream>
+#include <mutex>
 #include <queue>
 #include <unordered_set>
 #include "../shopping_cart/shoppingCart.h"
@@ -12,17 +13,18 @@ class Node {
 public:
     explicit Node(int id);
     std::string getId() const;
-    [[noreturn]] void start();
-    [[noreturn]] void listenForReplicas();
+    [[noreturn]] void start(const std::string& port);
+    [[noreturn]] void listenForReplicas(const std::string& port);
 
 private:
     const std::string id;
+    std::mutex databaseMutex;
     DatabaseHandler databaseHandler;
     void defineDatabaseHandler();
     std::unique_ptr<zmq::socket_t> connect(zmq::context_t& context) const;
     void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
     void dealWithGet(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
-    void sendErrorMessage(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    static void sendErrorMessage(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
 };
 
 #endif // G11_NODE_H

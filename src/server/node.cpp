@@ -1,10 +1,10 @@
 #include "node.h"
 
 #include <databaseHandler.h>
+#include <thread>
 
 
 Node::Node(int id): id("Worker-" + std::to_string(id)), databaseHandler("../src/server/database/Worker-" + std::to_string(id) + "/shoppingCart_") {
-    this->databaseHandler = DatabaseHandler(this->id);
 }
 
 std::string Node::getId() const{
@@ -25,7 +25,8 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     return worker;
 }
 
-[[noreturn]] void Node::start() {
+[[noreturn]] void Node::start(const std::string& port) {
+    std::thread t([&port, this]() {listenForReplicas(port);});
     zmq::context_t context(1);
     auto worker = connect(context);
 
@@ -47,14 +48,37 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
         //std::cout << "Data: " << data << std::endl;
 
         if (request == "PUT") {
-            dealWithPut(data, identity, std::move(worker));
+            dealWithPut(data, identity, worker);
         } else if (request == "GET") {
-            dealWithGet(data, identity, std::move(worker));
+            dealWithGet(data, identity, worker);
         } else {
-            sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
+            sendErrorMessage("Request operation not recognized, message sent: " + request, identity, worker);
         }
     }
 }
+
+void Node::listenForReplicas(const std::string& port) {
+    zmq::context_t context(1);
+    auto socket = std::make_unique<zmq::socket_t>(context, ZMQ_DEALER);
+    socket->bind("tcp://localhost:" + port);
+    while (true) {
+        std::string operation = s_recv(*socket);
+        Utils::receiveEmptyFrame(*socket);
+        std::string data = s_recv(*socket);
+        if (operation == "PUT") {
+            dealWithPut(data, "", socket);
+        }
+        else if (operation == "GET") {
+            dealWithGet(data, "", socket);
+        }
+        else {
+            sendErrorMessage("Request operation not recognized, message sent: " + operation, "", socket);
+        }
+
+    }
+}
+
+
 
 void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) {
     ShoppingCart newCart = Utils::parseCart(data);
@@ -67,15 +91,19 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, c
 
     if (cart.getId() == "nonexistent"){
         databaseHandler.save(newCart);
-        s_sendmore(*worker, clientAddr);
-        s_sendmore(*worker, std::string(""));
+        if (!clientAddr.empty()) {
+            s_sendmore(*worker, clientAddr);
+            s_sendmore(*worker, std::string(""));
+        }
         s_send(*worker, std::string("Cart added successfully"));
         std::cout << "Cart added successfully" << std::endl;
     } else {
         cart.merge(newCart.getItems());
         databaseHandler.save(cart);
-        s_sendmore(*worker, clientAddr);
-        s_sendmore(*worker, std::string(""));
+        if (!clientAddr.empty()) {
+            s_sendmore(*worker, clientAddr);
+            s_sendmore(*worker, std::string(""));
+        }
         s_send(*worker, std::string("Cart updated successfully"));
         std::cout << "Cart updated successfully" << std::endl;
     }
@@ -88,15 +116,19 @@ void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr,
         sendErrorMessage("Cart " + cart.getId() + " not found", clientAddr, worker);
     }
     else{
-        s_sendmore(*worker, clientAddr);  // Client identity
-        s_sendmore(*worker, std::string(""));       // Empty frame
+        if (!clientAddr.empty()) {
+            s_sendmore(*worker, clientAddr);  // Client identity
+            s_sendmore(*worker, std::string(""));       // Empty frame
+        }
         s_send(*worker, cart.toString()); // The cart
     }
 
 }
 
 void Node::sendErrorMessage(const std::string &message, const std::string &clientAddr, const std::unique_ptr<zmq::socket_t> &worker) {
-    s_sendmore(*worker, clientAddr);  // Client identity
-    s_sendmore(*worker, std::string(""));       // Empty frame
+    if (!clientAddr.empty()) {
+        s_sendmore(*worker, clientAddr);  // Client identity
+        s_sendmore(*worker, std::string(""));       // Empty frame
+    }
     s_send(*worker, message);
 }

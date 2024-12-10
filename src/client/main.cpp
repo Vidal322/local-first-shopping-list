@@ -32,7 +32,7 @@ int main() {
             else {
                 cart.addItem(&item2);
             }
-            DatabaseHandler::saveLocally(cart, clients[i].getId());
+
             clients[i].loadCartFromLocal(cart.getId());
             clients[i].put();
         });

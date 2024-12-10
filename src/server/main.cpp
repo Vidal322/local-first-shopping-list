@@ -20,8 +20,10 @@ int main(int argc, char* argv[]) {
     // Start worker nodes
     std::vector<std::thread> workerThreads;
     std::vector <Node*> nodeList;
+    int initialPort = 6000;
     for (int i = 0; i < NODE_NUM; i++) {
-        Node* node = new Node(i);
-        workerThreads.emplace_back([&node]() { node->start(); });
+        Node* node = new Node(i+1);
+        int port = initialPort + i;
+        workerThreads.emplace_back([&node, port]() { node->start(std::to_string(port)); });
     }
 }
