@@ -72,7 +72,7 @@ ReqRepBroker::ReqRepBroker() {}
 }
 
 void ReqRepBroker::register_worker(const std::string& worker_identity) { // need to use locks to ensure data integrity
-    workerQueue.erase(std::remove(workerQueue.begin(), workerQueue.end(), worker_identity), workerQueue.end()); // remove worker if already registered
+    workerQueue.erase(worker_identity); // remove worker if already registered
     workerQueue.insert(worker_identity);
 }
 

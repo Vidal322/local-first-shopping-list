@@ -15,7 +15,6 @@ public:
     [[noreturn]] void start(const std::string& port);
     [[noreturn]] void listenForReplicas(const std::string& port);
     void handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const;
-
 private:
     const std::string id;
     std::mutex databaseMutex;

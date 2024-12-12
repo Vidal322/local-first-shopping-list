@@ -27,7 +27,6 @@ add_executable(client
 )
 
 add_executable(server
-        src/server/server.cpp
         src/server/node.cpp
         src/server/main.cpp
 )

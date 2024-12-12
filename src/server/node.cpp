@@ -6,6 +6,7 @@
 
 
 Node::Node(int id): id("Worker-" + std::to_string(id)), databaseHandler("../src/server/database/Worker-" + std::to_string(id) + "/shoppingCart_") {
+    std::cout << this->id << std::endl;
 }
 
 std::string Node::getId() const{
@@ -27,7 +28,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
 }
 
 [[noreturn]] void Node::start(const std::string& port) {
-    std::thread t([&port, this]() {listenForReplicas(port);});
+    //std::thread t([&port, this]() {listenForReplicas(port);});
     zmq::context_t context(1);
     auto worker = connect(context);
 
@@ -51,15 +52,16 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             Utils::receiveEmptyFrame(*worker);  // Empty frame
             std::string data = s_recv(*worker); // cartId or cart, depending on the request
 
-        //std::cout << this->id << " received: " << request << std::endl;
-        //std::cout << "Data: " << data << std::endl;
+            //std::cout << this->id << " received: " << request << std::endl;
+            //std::cout << "Data: " << data << std::endl;
 
-        if (request == "PUT") {
-            dealWithPut(data, identity, std::move(worker));
-        } else if (request == "GET") {
-            dealWithGet(data, identity, std::move(worker));
-        } else {
-            sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
+            if (request == "PUT") {
+                dealWithPut(data, identity, std::move(worker));
+            } else if (request == "GET") {
+                dealWithGet(data, identity, std::move(worker));
+            } else {
+                sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
+            }
         }
     }
 }

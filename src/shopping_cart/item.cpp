@@ -6,10 +6,16 @@ Item::Item(std::string& name) { // TODO: Consider rvalue for optimization
     this->name = name;
 }
 
+Item::Item(const char* name)
+{
+    this->name = name;
+}
+
 
 // Getter
 std::string Item::getName() const {
     return this->name;
+
 }
 
 // Setter

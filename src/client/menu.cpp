@@ -27,16 +27,16 @@ int Menu::showMenu(Client& client) {
             client.get(id);
             break;
         case 3:
-            client.addItem();
+            //client.addItem();
             break;
         case 4:
-            client.removeItem();
+            //client.removeItem();
             break;
         case 5:
-            client.saveCart();
+            //client.saveCart();
             break;
         case 6:
-            return 1;
+            return 0;
         default:
             cout << "Invalid option\n";
     }

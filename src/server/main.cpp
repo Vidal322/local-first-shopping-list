@@ -1,7 +1,6 @@
 #include <databaseHandler.h>
 
 #include "node.h"
-#include "server.h"
 #include "../utils/databaseHandler.h"
 #include <thread>
 
@@ -21,9 +20,22 @@ int main(int argc, char* argv[]) {
     std::vector<std::thread> workerThreads;
     std::vector <Node*> nodeList;
     int initialPort = 6000;
-    for (int i = 0; i < NODE_NUM; i++) {
-        Node* node = new Node(i+1);
-        int port = initialPort + i;
-        workerThreads.emplace_back([&node, port]() { node->start(std::to_string(port)); });
+    int nodeNum = NODE_NUM;
+    if (argc > 1) {
+        nodeNum = atoi(argv[1]);
     }
+    cout << "Node number: " << nodeNum << endl;
+    for (int i = 0; i < nodeNum; i++) {
+        workerThreads.emplace_back([i]() {
+            Node* node = new Node(i+1);
+            std::string port = std::to_string(6000 + i);
+            node->start(port);
+        });
+    }
+
+    for (auto& thread : workerThreads) {
+        thread.join();
+    }
+
+    return 0;
 }

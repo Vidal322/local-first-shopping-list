@@ -8,7 +8,7 @@
 #include "client.h"
 
 int main() {
-    const int numClients = 100; // Number of clients
+    const int numClients = 2; // Number of clients
     const std::vector<std::string> cartIDs = {
         "140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed3",
         "140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed4"
@@ -27,6 +27,7 @@ int main() {
             Item item1("Item 1");
             Item item2("Item 2");
             if(i % 2 == 0) {
+                cart.setId("fffffffffffffffe3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed3");
                 cart.addItem(&item1);
             }
             else {

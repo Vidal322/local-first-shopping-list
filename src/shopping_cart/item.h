@@ -9,6 +9,7 @@ class Item {
 public:
     // Constructor
     Item(std::string& name);
+    explicit Item(const char* name);
 
     // Getter
     std::string getName() const;

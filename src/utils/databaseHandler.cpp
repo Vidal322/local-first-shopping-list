@@ -95,3 +95,10 @@ ShoppingCart DatabaseHandler::load(const std::string& idCart) {
     return {idCart.data(), items};
 }
 
+
+DatabaseHandler& DatabaseHandler::operator=(DatabaseHandler&& other) noexcept {
+    if (this != &other) {
+        this->url = std::move(other.url);
+    }
+    return *this;
+}
