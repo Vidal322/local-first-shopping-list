@@ -1,10 +1,12 @@
 #ifndef G11_CLIENT_H
 #define G11_CLIENT_H
 
+#include <databaseHandler.h>
 #include <iostream>
 #include "shoppingCart.h"
 #include "../utils/zhelpers.hpp"
 #include "../utils/utils.h"
+#include <utility>
 
 #define REQUEST_RETRIES 4
 #define REQUEST_TIMEOUT 2500
@@ -24,6 +26,7 @@ public:
 private:
     std::string clientId;
     ShoppingCart currentCart;
+    DatabaseHandler databaseHandler;
     static std::unique_ptr<zmq::socket_t> connect(zmq::context_t& context);
 };
 

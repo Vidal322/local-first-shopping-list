@@ -25,7 +25,7 @@ std::string ShoppingCart::getId() const {
 }
 
 // Setter for id
-void ShoppingCart::setId(std::string id) {
+void ShoppingCart::setId(const std::string& id) {
     this->id = std::move(id);
 }
 

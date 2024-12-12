@@ -21,10 +21,8 @@ class ShoppingCart {
 
     // Getters
     std::string getId() const;                                      // Getter for the unique ID
-    AddWinSet<Item*> getItems() const;
-
-    // Setters
-    void setId(std::string id);                                     // Setter for the unique ID
+    AddWinSet<Item*> getItems() const;                              // Get items from the cart
+    void setId(const std::string& id);                              // Setter for the shopping cart ID (use for test purposes only)
 
     // Modifiers
     void merge(const AddWinSet<Item*>& other);                      // Merge another ShoppingCart's items into this one

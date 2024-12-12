@@ -15,6 +15,7 @@ Item::Item(const char* name)
 // Getter
 std::string Item::getName() const {
     return this->name;
+
 }
 
 // Setter

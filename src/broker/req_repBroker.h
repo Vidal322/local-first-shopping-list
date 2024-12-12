@@ -7,6 +7,7 @@
 #include <iostream>
 #include <map>
 #include <mutex>
+#include <set>
 
 #include "../server/node.h"
 
@@ -20,11 +21,11 @@ public:
     std::string choose_worker(std::string cartId);
 
 private:
-    std::unordered_map<int, Node*> nodes;
     long long int sizeNode; // the range that each id covers
-    std::vector<std::string> workerQueue;
+    std::set<std::string> workerQueue;
     std::mutex workerQueueMutex; // to use with the workerQueue, to lock it when adding or removing workers
     size_t currentWorkerIndex = 0;
+    std::unordered_map<std::string, std::string> workerPorts; // to store the ports of the workers, for replication purposes
 };
 
 #endif // G11_REQ_REPBROKER_H

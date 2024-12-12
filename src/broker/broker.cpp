@@ -1,0 +1,256 @@
+#include "broker.h"
+
+#include <algorithm>
+#include <iostream>
+#include <stdexcept>
+
+Broker::Broker()
+    : context(1),                      // Initialize ZeroMQ context with 1 I/O thread
+      frontend(context, ZMQ_ROUTER),   // Initialize ROUTER socket for frontend
+      backend(context, ZMQ_ROUTER),    // Initialize ROUTER socket for backend
+      xpubSocket(context, ZMQ_PUB),    // Initialize PUB socket
+      xsubSocket(context, ZMQ_SUB)     // Initialize SUB socket
+{
+    try {
+        // Bind frontend and backend sockets
+        frontend.bind("tcp://*:5559");
+        backend.bind("tcp://*:5560");
+
+        // Bind PUB and SUB sockets for isAlive messages
+        xpubSocket.bind("tcp://*:5561");
+        xsubSocket.bind("tcp://*:5562");
+
+        // Set SUB socket to subscribe to all messages
+        xsubSocket.setsockopt(ZMQ_SUBSCRIBE, "", 0);
+
+        std::cout << "Broker initialized and sockets bound successfully." << std::endl;
+    }
+    catch (const zmq::error_t& e) {
+        std::cerr << "ZeroMQ initialization error: " << e.what() << std::endl;
+        throw; // Re-throw to handle in the caller if necessary
+    }
+}
+
+Broker::~Broker() {
+    // Clean up dynamically allocated Node objects
+    for (auto& pair : nodes) {
+        delete pair.second;
+    }
+}
+
+[[noreturn]] void Broker::start()
+{
+    zmq::pollitem_t items[] = {
+        { static_cast<void*>(frontend), 0, ZMQ_POLLIN, 0 },
+        { static_cast<void*>(backend), 0, ZMQ_POLLIN, 0 },
+        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 }  // Monitor "isAlive" messages from nodes
+    };
+
+    // Start the thread to check alive nodes
+    std::thread(&Broker::check_alive_nodes, this).detach();
+
+    while (true) {
+        try {
+            zmq::poll(items, 3, -1); // Blocking poll
+
+            // Handle messages from clients
+            if (items[0].revents & ZMQ_POLLIN) {
+                std::cout << "Received message from frontend" << std::endl;
+                std::string client_identity = s_recv(frontend);
+                Utils::receiveEmptyFrame(frontend);
+                std::string request = s_recv(frontend);
+                std::cout << "Request: " << request << std::endl;
+                Utils::receiveEmptyFrame(frontend);
+                std::string cartId = s_recv(frontend);
+                std::string worker_identity;
+
+                // Choose worker based on consistent hashing
+                if (request == "PUT") { // get id from the cart string
+                    std::regex id_regex(R"(\bId:\s+([^\s\)]+)\))");
+                    std::smatch match;
+
+                    if (std::regex_search(cartId, match, id_regex)) {
+                        std::string extracted_id = match[1];
+
+                        worker_identity = choose_worker(extracted_id);
+
+                    } else {
+                        std::cerr << "Failed to extract ID from cartId: " << cartId << std::endl;
+                    }
+                }
+                else {
+                    worker_identity = choose_worker(cartId);
+                }
+
+                // Forward the request to the chosen worker
+                s_sendmore(backend, worker_identity);
+                s_sendmore(backend, std::string("")); // Empty delimiter
+                s_sendmore(backend, client_identity);  // Include client identity for routing back
+                s_sendmore(backend, std::string("")); // Empty delimiter
+                s_sendmore(backend, request);
+                s_sendmore(backend, std::string("")); // Empty delimiter
+                s_send(backend, cartId);
+            }
+
+            // Handle messages from workers
+            if (items[1].revents & ZMQ_POLLIN) {
+                std::cout << "Received message from backend" << std::endl;
+                std::string workerAddress = s_recv(backend);
+                std::string clientAddress = s_recv(backend);
+
+                // Check if it's a registration message
+                if (clientAddress == "REGISTER") {
+                    register_worker(workerAddress);
+                    std::cout << "Registered worker: " << workerAddress << std::endl;
+                }
+                else {
+                    std::cout << "Received client address from worker: " << clientAddress << std::endl;
+                    Utils::receiveEmptyFrame(backend);
+                    std::string reply = s_recv(backend);
+
+                    // Forward the reply to the client
+                    s_sendmore(frontend, clientAddress);
+                    s_sendmore(frontend, std::string("")); // Empty delimiter
+                    s_send(frontend, reply);
+                }
+            }
+
+            // Handle messages from nodes (isAlive check)
+            if (items[2].revents & ZMQ_POLLIN) {
+                handle_isAlive();
+            }
+        }
+        catch (const zmq::error_t& e) {
+            std::cerr << "ZeroMQ error in poll loop: " << e.what() << std::endl;
+            // Depending on the error, you might choose to break the loop or continue
+        }
+        catch (const std::exception& e) {
+            std::cerr << "Exception in poll loop: " << e.what() << std::endl;
+            // Handle other exceptions if necessary
+        }
+    }
+}
+
+void Broker::register_worker(const std::string& worker_identity) { // need to use locks to ensure data integrity
+    std::lock_guard<std::mutex> lock(workerQueueMutex);
+    // Remove worker if already registered to avoid duplicates
+    workerQueue.erase(std::remove(workerQueue.begin(), workerQueue.end(), worker_identity), workerQueue.end());
+    workerQueue.push_back(worker_identity);
+    std::cout << "Worker " << worker_identity << " added to the worker queue." << std::endl;
+}
+
+std::string Broker::choose_worker(const std::string& cartId) {
+    std::lock_guard<std::mutex> lock(workerQueueMutex);
+    if (workerQueue.empty()) {
+        throw std::runtime_error("No workers available for assignment");
+    }
+
+    // Convert cartId to a hash value
+    unsigned long long hash = Utils::hex_str_to_bin_str(cartId);
+    if (hash >= MAX_ID) {
+        throw std::out_of_range("Hash value exceeds maximum allowed ID.");
+    }
+    std::cout << "Hash: " << hash << std::endl;
+    // Determine the worker index based on consistent hashing
+    size_t workerIndex = (hash * workerQueue.size()) / MAX_ID;
+    workerIndex = workerIndex % workerQueue.size(); // Ensure it wraps around
+
+    std::string chosen_worker = workerQueue[workerIndex];
+    std::cout << "Chosen worker for cartId " << cartId << ": " << chosen_worker << std::endl;
+    return chosen_worker;
+}
+
+void Broker::handle_isAlive() {
+    try {
+        std::string node_identity = s_recv(xsubSocket);
+        std::string message = s_recv(xsubSocket);
+
+        if (message == "isAlive") {
+            std::cout << "Received isAlive from node: " << node_identity << std::endl;
+            last_alive_times[node_identity] = std::chrono::steady_clock::now();
+        }
+        else {
+            std::cout << "Received unknown message from node " << node_identity << ": " << message << std::endl;
+        }
+    }
+    catch (const zmq::error_t& e) {
+        std::cerr << "ZeroMQ error in handle_isAlive: " << e.what() << std::endl;
+    }
+}
+
+void Broker::check_alive_nodes() {
+    while (true) {
+        std::this_thread::sleep_for(std::chrono::seconds(10));  // Check every 10 seconds
+
+        std::lock_guard<std::mutex> lock(workerQueueMutex);
+        auto now = std::chrono::steady_clock::now();
+
+        for (auto it = last_alive_times.begin(); it != last_alive_times.end(); ) {
+            const std::string& node_identity = it->first;
+            auto last_alive_time = it->second;
+
+            // If more than 20 seconds have passed since the last "isAlive" message, consider the node dead
+            if (now - last_alive_time > std::chrono::seconds(20)) {
+                std::cout << "Node " << node_identity << " is considered dead (no isAlive received in 20 seconds)" << std::endl;
+                // Remove the node from the ring
+                remove_node(node_identity);
+                it = last_alive_times.erase(it); // Remove from last_alive_times
+            }
+            else {
+                ++it;
+            }
+        }
+
+        // Send "isAlive" request to all remaining nodes
+        for (const auto& node_identity : workerQueue) { // Iterate over workerQueue for active nodes
+            send_isAlive_request(node_identity);
+        }
+    }
+}
+
+void Broker::send_isAlive_request(const std::string& node_identity) {
+    try {
+        // Send the node identity as a topic/message pair
+        // Typically, PUB/SUB uses topics; here we use node_identity as a topic
+        s_sendmore(xpubSocket, node_identity);  // Topic
+        s_send(xpubSocket, std::string("isAlive"));          // Message
+        //std::cout << "Sent isAlive request to node: " << node_identity << std::endl;
+    }
+    catch (const zmq::error_t& e) {
+        std::cerr << "ZeroMQ error in send_isAlive_request: " << e.what() << std::endl;
+    }
+}
+
+void Broker::remove_node(const std::string& node_identity) {
+    std::lock_guard<std::mutex> lock(workerQueueMutex); // Lock to ensure thread safety
+
+    // Remove the node from the worker queue
+    auto it = std::find(workerQueue.begin(), workerQueue.end(), node_identity);
+    if (it != workerQueue.end()) {
+        workerQueue.erase(it);  // Remove the node from the worker queue
+        std::cout << "Node " << node_identity << " removed from the worker queue." << std::endl;
+    } else {
+        std::cout << "Node " << node_identity << " not found in the worker queue." << std::endl;
+    }
+
+    // Remove from last_alive_times (already handled in check_alive_nodes)
+
+    // Remove from nodes map and clean up
+    auto node_it = nodes.find(node_identity);
+    if (node_it != nodes.end()) {
+        delete node_it->second; // Clean up the dynamically allocated Node
+        nodes.erase(node_it);
+        std::cout << "Node " << node_identity << " removed from nodes map." << std::endl;
+    }
+
+    // Recalculate consistent hashing ranges
+    if (!workerQueue.empty()) {
+        sizeNode = MAX_ID / workerQueue.size(); // Redistribute hash ranges
+        std::cout << "Updated consistent hashing range. Each node now handles "
+                  << sizeNode << " hash values." << std::endl;
+    }
+    else {
+        sizeNode = 0;
+        std::cout << "No workers available. Consistent hashing range reset." << std::endl;
+    }
+}

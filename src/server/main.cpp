@@ -1,7 +1,6 @@
 #include <databaseHandler.h>
 
 #include "node.h"
-#include "server.h"
 #include "../utils/databaseHandler.h"
 #include <thread>
 
@@ -16,11 +15,25 @@
 
 using namespace std;
 
-int main() {
+int main(int argc, char* argv[]) {
     // Start worker nodes
-    Node node1(1);
-    ShoppingCart cart1;
-    std::thread workerThread1([&node1]() { node1.start(); });
+    std::vector<std::thread> workerThreads;
+    std::vector <Node*> nodeList;
+    int nodeNum = NODE_NUM;
+    if (argc > 1) {
+        nodeNum = atoi(argv[1]);
+    }
+    cout << "Node number: " << nodeNum << endl;
+    for (int i = 0; i < nodeNum; i++) {
+        workerThreads.emplace_back([i]() {
+            Node* node = new Node(i+1);
+            node->start();
+        });
+    }
 
-    workerThread1.join();
+    for (auto& thread : workerThreads) {
+        thread.join();
+    }
+
+    return 0;
 }
