@@ -85,6 +85,9 @@ void Node::listenForIsAlive(zmq::context_t &context) {
             s_sendmore(reply, brokerId);
             s_send(reply, std::string("isAlive"));
         }
+        else if (message == "cartUpdate") {
+
+        }
     }
 }
 

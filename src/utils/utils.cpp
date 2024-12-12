@@ -30,6 +30,7 @@ ShoppingCart Utils::parseCart(const std::string& cart) {
     auto idStart = cart.find("Id:");
     auto idEnd = cart.find('\n', idStart);
     id = cart.substr(idStart + 3, idEnd - idStart - 4);
+    id.erase(std::remove(id.begin(), id.end(), ' '), id.end()); // Remove espaços em branco
 
     // Extrair elementos
     auto elementsStart = cart.find("Elements:");
