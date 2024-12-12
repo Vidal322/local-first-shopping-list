@@ -15,6 +15,7 @@ public:
     std::string readQueue();
     void writeQueue(const std::string& message);
     [[noreturn]] void start();
+    void listenForIsAlive(zmq::context_t& context);
     void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) const;
     void dealWithGet(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
     void sendErrorMessage(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);

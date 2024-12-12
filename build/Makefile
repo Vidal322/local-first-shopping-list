@@ -117,43 +117,17 @@ depend:
 .PHONY : depend
 
 #=============================================================================
-# Target rules for targets named crdt
+# Target rules for targets named common_sources
 
 # Build rule for target.
-crdt: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 crdt
-.PHONY : crdt
+common_sources: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 common_sources
+.PHONY : common_sources
 
 # fast build rule for target.
-crdt/fast:
-	$(MAKE) $(MAKESILENT) -f src/crdt/CMakeFiles/crdt.dir/build.make src/crdt/CMakeFiles/crdt.dir/build
-.PHONY : crdt/fast
-
-#=============================================================================
-# Target rules for targets named shopping_cart
-
-# Build rule for target.
-shopping_cart: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 shopping_cart
-.PHONY : shopping_cart
-
-# fast build rule for target.
-shopping_cart/fast:
-	$(MAKE) $(MAKESILENT) -f src/shopping_cart/CMakeFiles/shopping_cart.dir/build.make src/shopping_cart/CMakeFiles/shopping_cart.dir/build
-.PHONY : shopping_cart/fast
-
-#=============================================================================
-# Target rules for targets named utils
-
-# Build rule for target.
-utils: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 utils
-.PHONY : utils
-
-# fast build rule for target.
-utils/fast:
-	$(MAKE) $(MAKESILENT) -f src/utils/CMakeFiles/utils.dir/build.make src/utils/CMakeFiles/utils.dir/build
-.PHONY : utils/fast
+common_sources/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/build
+.PHONY : common_sources/fast
 
 #=============================================================================
 # Target rules for targets named client
@@ -165,34 +139,301 @@ client: cmake_check_build_system
 
 # fast build rule for target.
 client/fast:
-	$(MAKE) $(MAKESILENT) -f src/client/CMakeFiles/client.dir/build.make src/client/CMakeFiles/client.dir/build
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/build
 .PHONY : client/fast
 
 #=============================================================================
-# Target rules for targets named proxy_server
+# Target rules for targets named server
 
 # Build rule for target.
-proxy_server: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 proxy_server
-.PHONY : proxy_server
+server: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 server
+.PHONY : server
 
 # fast build rule for target.
-proxy_server/fast:
-	$(MAKE) $(MAKESILENT) -f src/proxy/CMakeFiles/proxy_server.dir/build.make src/proxy/CMakeFiles/proxy_server.dir/build
-.PHONY : proxy_server/fast
+server/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/build
+.PHONY : server/fast
 
 #=============================================================================
-# Target rules for targets named server_node
+# Target rules for targets named broker
 
 # Build rule for target.
-server_node: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 server_node
-.PHONY : server_node
+broker: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 broker
+.PHONY : broker
 
 # fast build rule for target.
-server_node/fast:
-	$(MAKE) $(MAKESILENT) -f src/server/CMakeFiles/server_node.dir/build.make src/server/CMakeFiles/server_node.dir/build
-.PHONY : server_node/fast
+broker/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/build
+.PHONY : broker/fast
+
+src/broker/broker.o: src/broker/broker.cpp.o
+.PHONY : src/broker/broker.o
+
+# target to build an object file
+src/broker/broker.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/broker/broker.cpp.o
+.PHONY : src/broker/broker.cpp.o
+
+src/broker/broker.i: src/broker/broker.cpp.i
+.PHONY : src/broker/broker.i
+
+# target to preprocess a source file
+src/broker/broker.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/broker/broker.cpp.i
+.PHONY : src/broker/broker.cpp.i
+
+src/broker/broker.s: src/broker/broker.cpp.s
+.PHONY : src/broker/broker.s
+
+# target to generate assembly for a file
+src/broker/broker.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/broker/broker.cpp.s
+.PHONY : src/broker/broker.cpp.s
+
+src/broker/main.o: src/broker/main.cpp.o
+.PHONY : src/broker/main.o
+
+# target to build an object file
+src/broker/main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/broker/main.cpp.o
+.PHONY : src/broker/main.cpp.o
+
+src/broker/main.i: src/broker/main.cpp.i
+.PHONY : src/broker/main.i
+
+# target to preprocess a source file
+src/broker/main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/broker/main.cpp.i
+.PHONY : src/broker/main.cpp.i
+
+src/broker/main.s: src/broker/main.cpp.s
+.PHONY : src/broker/main.s
+
+# target to generate assembly for a file
+src/broker/main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/broker/main.cpp.s
+.PHONY : src/broker/main.cpp.s
+
+src/client/client.o: src/client/client.cpp.o
+.PHONY : src/client/client.o
+
+# target to build an object file
+src/client/client.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/src/client/client.cpp.o
+.PHONY : src/client/client.cpp.o
+
+src/client/client.i: src/client/client.cpp.i
+.PHONY : src/client/client.i
+
+# target to preprocess a source file
+src/client/client.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/src/client/client.cpp.i
+.PHONY : src/client/client.cpp.i
+
+src/client/client.s: src/client/client.cpp.s
+.PHONY : src/client/client.s
+
+# target to generate assembly for a file
+src/client/client.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/src/client/client.cpp.s
+.PHONY : src/client/client.cpp.s
+
+src/client/main.o: src/client/main.cpp.o
+.PHONY : src/client/main.o
+
+# target to build an object file
+src/client/main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/src/client/main.cpp.o
+.PHONY : src/client/main.cpp.o
+
+src/client/main.i: src/client/main.cpp.i
+.PHONY : src/client/main.i
+
+# target to preprocess a source file
+src/client/main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/src/client/main.cpp.i
+.PHONY : src/client/main.cpp.i
+
+src/client/main.s: src/client/main.cpp.s
+.PHONY : src/client/main.s
+
+# target to generate assembly for a file
+src/client/main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/client.dir/build.make CMakeFiles/client.dir/src/client/main.cpp.s
+.PHONY : src/client/main.cpp.s
+
+src/server/main.o: src/server/main.cpp.o
+.PHONY : src/server/main.o
+
+# target to build an object file
+src/server/main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/main.cpp.o
+.PHONY : src/server/main.cpp.o
+
+src/server/main.i: src/server/main.cpp.i
+.PHONY : src/server/main.i
+
+# target to preprocess a source file
+src/server/main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/main.cpp.i
+.PHONY : src/server/main.cpp.i
+
+src/server/main.s: src/server/main.cpp.s
+.PHONY : src/server/main.s
+
+# target to generate assembly for a file
+src/server/main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/main.cpp.s
+.PHONY : src/server/main.cpp.s
+
+src/server/node.o: src/server/node.cpp.o
+.PHONY : src/server/node.o
+
+# target to build an object file
+src/server/node.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/node.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/server/node.cpp.o
+.PHONY : src/server/node.cpp.o
+
+src/server/node.i: src/server/node.cpp.i
+.PHONY : src/server/node.i
+
+# target to preprocess a source file
+src/server/node.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/node.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/server/node.cpp.i
+.PHONY : src/server/node.cpp.i
+
+src/server/node.s: src/server/node.cpp.s
+.PHONY : src/server/node.s
+
+# target to generate assembly for a file
+src/server/node.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/node.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/broker.dir/build.make CMakeFiles/broker.dir/src/server/node.cpp.s
+.PHONY : src/server/node.cpp.s
+
+src/server/server.o: src/server/server.cpp.o
+.PHONY : src/server/server.o
+
+# target to build an object file
+src/server/server.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/server.cpp.o
+.PHONY : src/server/server.cpp.o
+
+src/server/server.i: src/server/server.cpp.i
+.PHONY : src/server/server.i
+
+# target to preprocess a source file
+src/server/server.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/server.cpp.i
+.PHONY : src/server/server.cpp.i
+
+src/server/server.s: src/server/server.cpp.s
+.PHONY : src/server/server.s
+
+# target to generate assembly for a file
+src/server/server.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/server.dir/build.make CMakeFiles/server.dir/src/server/server.cpp.s
+.PHONY : src/server/server.cpp.s
+
+src/shopping_cart/item.o: src/shopping_cart/item.cpp.o
+.PHONY : src/shopping_cart/item.o
+
+# target to build an object file
+src/shopping_cart/item.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/shopping_cart/item.cpp.o
+.PHONY : src/shopping_cart/item.cpp.o
+
+src/shopping_cart/item.i: src/shopping_cart/item.cpp.i
+.PHONY : src/shopping_cart/item.i
+
+# target to preprocess a source file
+src/shopping_cart/item.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/shopping_cart/item.cpp.i
+.PHONY : src/shopping_cart/item.cpp.i
+
+src/shopping_cart/item.s: src/shopping_cart/item.cpp.s
+.PHONY : src/shopping_cart/item.s
+
+# target to generate assembly for a file
+src/shopping_cart/item.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/shopping_cart/item.cpp.s
+.PHONY : src/shopping_cart/item.cpp.s
+
+src/shopping_cart/shoppingCart.o: src/shopping_cart/shoppingCart.cpp.o
+.PHONY : src/shopping_cart/shoppingCart.o
+
+# target to build an object file
+src/shopping_cart/shoppingCart.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/shopping_cart/shoppingCart.cpp.o
+.PHONY : src/shopping_cart/shoppingCart.cpp.o
+
+src/shopping_cart/shoppingCart.i: src/shopping_cart/shoppingCart.cpp.i
+.PHONY : src/shopping_cart/shoppingCart.i
+
+# target to preprocess a source file
+src/shopping_cart/shoppingCart.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/shopping_cart/shoppingCart.cpp.i
+.PHONY : src/shopping_cart/shoppingCart.cpp.i
+
+src/shopping_cart/shoppingCart.s: src/shopping_cart/shoppingCart.cpp.s
+.PHONY : src/shopping_cart/shoppingCart.s
+
+# target to generate assembly for a file
+src/shopping_cart/shoppingCart.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/shopping_cart/shoppingCart.cpp.s
+.PHONY : src/shopping_cart/shoppingCart.cpp.s
+
+src/utils/databaseHandler.o: src/utils/databaseHandler.cpp.o
+.PHONY : src/utils/databaseHandler.o
+
+# target to build an object file
+src/utils/databaseHandler.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/utils/databaseHandler.cpp.o
+.PHONY : src/utils/databaseHandler.cpp.o
+
+src/utils/databaseHandler.i: src/utils/databaseHandler.cpp.i
+.PHONY : src/utils/databaseHandler.i
+
+# target to preprocess a source file
+src/utils/databaseHandler.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/utils/databaseHandler.cpp.i
+.PHONY : src/utils/databaseHandler.cpp.i
+
+src/utils/databaseHandler.s: src/utils/databaseHandler.cpp.s
+.PHONY : src/utils/databaseHandler.s
+
+# target to generate assembly for a file
+src/utils/databaseHandler.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/utils/databaseHandler.cpp.s
+.PHONY : src/utils/databaseHandler.cpp.s
+
+src/utils/utils.o: src/utils/utils.cpp.o
+.PHONY : src/utils/utils.o
+
+# target to build an object file
+src/utils/utils.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/utils/utils.cpp.o
+.PHONY : src/utils/utils.cpp.o
+
+src/utils/utils.i: src/utils/utils.cpp.i
+.PHONY : src/utils/utils.i
+
+# target to preprocess a source file
+src/utils/utils.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/utils/utils.cpp.i
+.PHONY : src/utils/utils.cpp.i
+
+src/utils/utils.s: src/utils/utils.cpp.s
+.PHONY : src/utils/utils.s
+
+# target to generate assembly for a file
+src/utils/utils.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/common_sources.dir/build.make CMakeFiles/common_sources.dir/src/utils/utils.cpp.s
+.PHONY : src/utils/utils.cpp.s
 
 # Help Target
 help:
@@ -202,12 +443,43 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... broker"
 	@echo "... client"
-	@echo "... crdt"
-	@echo "... proxy_server"
-	@echo "... server_node"
-	@echo "... shopping_cart"
-	@echo "... utils"
+	@echo "... common_sources"
+	@echo "... server"
+	@echo "... src/broker/broker.o"
+	@echo "... src/broker/broker.i"
+	@echo "... src/broker/broker.s"
+	@echo "... src/broker/main.o"
+	@echo "... src/broker/main.i"
+	@echo "... src/broker/main.s"
+	@echo "... src/client/client.o"
+	@echo "... src/client/client.i"
+	@echo "... src/client/client.s"
+	@echo "... src/client/main.o"
+	@echo "... src/client/main.i"
+	@echo "... src/client/main.s"
+	@echo "... src/server/main.o"
+	@echo "... src/server/main.i"
+	@echo "... src/server/main.s"
+	@echo "... src/server/node.o"
+	@echo "... src/server/node.i"
+	@echo "... src/server/node.s"
+	@echo "... src/server/server.o"
+	@echo "... src/server/server.i"
+	@echo "... src/server/server.s"
+	@echo "... src/shopping_cart/item.o"
+	@echo "... src/shopping_cart/item.i"
+	@echo "... src/shopping_cart/item.s"
+	@echo "... src/shopping_cart/shoppingCart.o"
+	@echo "... src/shopping_cart/shoppingCart.i"
+	@echo "... src/shopping_cart/shoppingCart.s"
+	@echo "... src/utils/databaseHandler.o"
+	@echo "... src/utils/databaseHandler.i"
+	@echo "... src/utils/databaseHandler.s"
+	@echo "... src/utils/utils.o"
+	@echo "... src/utils/utils.i"
+	@echo "... src/utils/utils.s"
 .PHONY : help
 
 
