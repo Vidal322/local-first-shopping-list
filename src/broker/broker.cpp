@@ -71,6 +71,7 @@ Broker::~Broker() {
 
                     if (std::regex_search(cartId, match, id_regex)) {
                         std::string extracted_id = match[1];
+                        extracted_id.erase(std::remove(extracted_id.begin(), extracted_id.end(), ' '), extracted_id.end());
 
                         worker_identity = choose_worker(extracted_id);
 
