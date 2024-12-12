@@ -6,7 +6,6 @@
 
 
 Node::Node(int id): id("Worker-" + std::to_string(id)), databaseHandler("../src/server/database/Worker-" + std::to_string(id) + "/shoppingCart_") {
-    std::cout << this->id << std::endl;
 }
 
 std::string Node::getId() const{
@@ -52,6 +51,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             std::string request = s_recv(*worker);   // Actual request
             Utils::receiveEmptyFrame(*worker);  // Empty frame
             std::string data = s_recv(*worker); // cartId or cart, depending on the request
+            std::cout << id << " received request: " << request << std::endl;
 
             if (request == "PUT") {
                 dealWithPut(data, identity, worker);
@@ -76,7 +76,7 @@ void Node::listenForIsAlive(zmq::context_t &context) {
         std::string message = s_recv(subscriber);
 
         if (message == "isAlive") {
-            std::cout << id << " received isAlive request from broker " << brokerId << std::endl;
+            //std::cout << id << " received isAlive request from broker " << brokerId << std::endl;
 
             zmq::socket_t reply(context, ZMQ_DEALER);
             reply.setsockopt(ZMQ_IDENTITY, id.c_str(), id.size());
@@ -91,16 +91,15 @@ void Node::listenForIsAlive(zmq::context_t &context) {
 void Node::handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const
 {
     // Respond with an "isAlive" message to let the broker know the node is still alive
-    std::cout << id << " responding to isAlive request from broker." << std::endl;
+    //std::cout << id << " responding to isAlive request from broker." << std::endl;
     s_sendmore(*worker, brokerAddr);
     s_sendmore(*worker, std::string(""));
     s_send(*worker, std::string("isAlive"));
 }
 
-void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) const
+void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker)
 {
     const ShoppingCart newCart = Utils::parseCart(data);
-
     const std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
 
     ShoppingCart cart = databaseHandler.load(newCartId);

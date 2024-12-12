@@ -19,7 +19,6 @@ int main(int argc, char* argv[]) {
     // Start worker nodes
     std::vector<std::thread> workerThreads;
     std::vector <Node*> nodeList;
-    int initialPort = 6000;
     int nodeNum = NODE_NUM;
     if (argc > 1) {
         nodeNum = atoi(argv[1]);
@@ -28,8 +27,7 @@ int main(int argc, char* argv[]) {
     for (int i = 0; i < nodeNum; i++) {
         workerThreads.emplace_back([i]() {
             Node* node = new Node(i+1);
-            std::string port = std::to_string(6000 + i);
-            node->start(port);
+            node->start();
         });
     }
 

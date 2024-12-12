@@ -1,13 +1,12 @@
 #include "client.h"
 
-Client::Client() {
-    clientId = Utils::generateUniqueId();
-    databaseHandler = DatabaseHandler("../src/client/database/" + clientId + "/shoppingCart_");
+Client::Client() : clientId(Utils::generateUniqueId()),
+      databaseHandler("../src/client/database/" + clientId + "/shoppingCart_") {
 }
 
-Client::Client(std::string id) {
-    clientId = std::move(id);
-    databaseHandler = DatabaseHandler("../src/client/database/" + clientId + "/shoppingCart_");
+Client::Client(std::string id) : clientId(std::move(id)),
+      databaseHandler("../src/client/database/" + clientId + "/shoppingCart_") {
+    // Qualquer código adicional para o construtor
 }
 
 std::unique_ptr<zmq::socket_t> Client::connect(zmq::context_t & context) {

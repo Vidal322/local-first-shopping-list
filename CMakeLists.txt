@@ -35,6 +35,7 @@ add_executable(broker
         src/broker/main.cpp
         src/server/node.cpp
         src/broker/broker.cpp
+        src/broker/req_repBroker.cpp
 )
 
 # Link libraries to executables

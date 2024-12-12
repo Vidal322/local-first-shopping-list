@@ -27,14 +27,14 @@ int main() {
             Item item1("Item 1");
             Item item2("Item 2");
             if(i % 2 == 0) {
-                cart.setId("fffffffffffffffe3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed3");
+                cart.setId("fffffffffffffffc3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed3");
                 cart.addItem(&item1);
             }
             else {
                 cart.addItem(&item2);
             }
 
-            clients[i].loadCartFromLocal(cart.getId());
+            clients[i].setCurrentCart(cart);
             clients[i].put();
         });
 

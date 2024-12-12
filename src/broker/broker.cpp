@@ -62,9 +62,25 @@ Broker::~Broker() {
                 std::cout << "Request: " << request << std::endl;
                 Utils::receiveEmptyFrame(frontend);
                 std::string cartId = s_recv(frontend);
+                std::string worker_identity;
 
                 // Choose worker based on consistent hashing
-                std::string worker_identity = choose_worker(cartId);
+                if (request == "PUT") { // get id from the cart string
+                    std::regex id_regex(R"(\bId:\s+([^\s\)]+)\))");
+                    std::smatch match;
+
+                    if (std::regex_search(cartId, match, id_regex)) {
+                        std::string extracted_id = match[1];
+
+                        worker_identity = choose_worker(extracted_id);
+
+                    } else {
+                        std::cerr << "Failed to extract ID from cartId: " << cartId << std::endl;
+                    }
+                }
+                else {
+                    worker_identity = choose_worker(cartId);
+                }
 
                 // Forward the request to the chosen worker
                 s_sendmore(backend, worker_identity);
@@ -134,7 +150,7 @@ std::string Broker::choose_worker(const std::string& cartId) {
     if (hash >= MAX_ID) {
         throw std::out_of_range("Hash value exceeds maximum allowed ID.");
     }
-
+    std::cout << "Hash: " << hash << std::endl;
     // Determine the worker index based on consistent hashing
     size_t workerIndex = (hash * workerQueue.size()) / MAX_ID;
     workerIndex = workerIndex % workerQueue.size(); // Ensure it wraps around
@@ -198,7 +214,7 @@ void Broker::send_isAlive_request(const std::string& node_identity) {
         // Typically, PUB/SUB uses topics; here we use node_identity as a topic
         s_sendmore(xpubSocket, node_identity);  // Topic
         s_send(xpubSocket, std::string("isAlive"));          // Message
-        std::cout << "Sent isAlive request to node: " << node_identity << std::endl;
+        //std::cout << "Sent isAlive request to node: " << node_identity << std::endl;
     }
     catch (const zmq::error_t& e) {
         std::cerr << "ZeroMQ error in send_isAlive_request: " << e.what() << std::endl;
