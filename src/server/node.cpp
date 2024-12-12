@@ -19,20 +19,21 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     // Set a unique identity for the worker
     std::string workerId = id;
     worker->setsockopt(ZMQ_IDENTITY, workerId.c_str(), workerId.size());
-    worker->connect ("tcp://localhost:5560");
+    worker->connect("tcp://localhost:5560");
 
     int linger = 0;
-    worker->setsockopt (ZMQ_LINGER, &linger, sizeof (linger));
+    worker->setsockopt(ZMQ_LINGER, &linger, sizeof(linger));
     s_send(*worker, std::string("REGISTER"));
     return worker;
 }
 
-[[noreturn]] void Node::start(const std::string& port) {
-    //std::thread t([&port, this]() {listenForReplicas(port);});
+[[noreturn]] void Node::start() {
     zmq::context_t context(1);
     auto worker = connect(context);
 
-    // Send a registration message to the broker
+    // Start listening to isAlive requests
+    std::thread(&Node::listenForIsAlive, this, std::ref(context)).detach();
+
     std::cout << id << " registering..." << std::endl;
     sleep(1); // Wait for the registration to complete
 
@@ -52,19 +53,41 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             Utils::receiveEmptyFrame(*worker);  // Empty frame
             std::string data = s_recv(*worker); // cartId or cart, depending on the request
 
-            //std::cout << this->id << " received: " << request << std::endl;
-            //std::cout << "Data: " << data << std::endl;
-
             if (request == "PUT") {
-                dealWithPut(data, identity, std::move(worker));
+                dealWithPut(data, identity, worker);
             } else if (request == "GET") {
-                dealWithGet(data, identity, std::move(worker));
+                dealWithGet(data, identity, worker);
+            } else if (request == "isAlive") {
+                handleIsAliveRequest(identity, worker);
             } else {
                 sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
             }
         }
     }
 }
+
+void Node::listenForIsAlive(zmq::context_t &context) {
+    zmq::socket_t subscriber(context, ZMQ_SUB);
+    subscriber.connect("tcp://localhost:5561");
+    subscriber.setsockopt(ZMQ_SUBSCRIBE, "", 0);  // Subscribe to all messages
+
+    while (true) {
+        std::string brokerId = s_recv(subscriber);
+        std::string message = s_recv(subscriber);
+
+        if (message == "isAlive") {
+            std::cout << id << " received isAlive request from broker " << brokerId << std::endl;
+
+            zmq::socket_t reply(context, ZMQ_DEALER);
+            reply.setsockopt(ZMQ_IDENTITY, id.c_str(), id.size());
+            reply.connect("tcp://localhost:5560");
+
+            s_sendmore(reply, brokerId);
+            s_send(reply, std::string("isAlive"));
+        }
+    }
+}
+
 void Node::handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const
 {
     // Respond with an "isAlive" message to let the broker know the node is still alive
@@ -74,7 +97,8 @@ void Node::handleIsAliveRequest(const std::string& brokerAddr, const std::unique
     s_send(*worker, std::string("isAlive"));
 }
 
-void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) {
+void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker) const
+{
     const ShoppingCart newCart = Utils::parseCart(data);
 
     const std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
