@@ -60,6 +60,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             } else if (request == "GET") {
                 dealWithGet(data, identity, worker);
             } else if (request == "isAlive") {
+                std::cout << id << " received isAlive request from broker." << std::endl;
                 handleIsAliveRequest(identity, worker);
             } else {
                 sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
@@ -78,7 +79,7 @@ void Node::listenForIsAlive(zmq::context_t &context) {
         std::string message = s_recv(subscriber);
 
         if (message == "isAlive") {
-            //std::cout << id << " received isAlive request from broker " << brokerId << std::endl;
+            std::cout << id << " received isAlive request from broker " << brokerId << std::endl;
 
             zmq::socket_t reply(context, ZMQ_DEALER);
             reply.setsockopt(ZMQ_IDENTITY, id.c_str(), id.size());

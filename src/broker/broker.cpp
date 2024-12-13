@@ -157,8 +157,19 @@ std::string Broker::choose_worker(const std::string& cartId) {
     // Determine the worker index based on consistent hashing
     size_t workerIndex = (hash * workerQueue.size()) / MAX_ID;
     workerIndex = workerIndex % workerQueue.size(); // Ensure it wraps around
-
     std::string chosen_worker = workerQueue[workerIndex];
+
+    auto now = std::chrono::steady_clock::now();
+
+    if(now - last_alive_times[chosen_worker] > std::chrono::seconds(20)) {
+        std::cout << "Chosen worker for cartId " << cartId << " is dead, choosing another one" << std::endl;
+        if(workerIndex == workerQueue.size() - 1) {
+            chosen_worker = workerQueue[0];
+        } else {
+            chosen_worker = workerQueue[workerIndex + 1];
+        }
+    }
+
     std::cout << "Chosen worker for cartId " << cartId << ": " << chosen_worker << std::endl;
     return chosen_worker;
 }
@@ -169,7 +180,7 @@ void Broker::handle_isAlive() {
         std::string message = s_recv(xsubSocket);
 
         if (message == "isAlive") {
-            std::cout << "Received isAlive from node: " << node_identity << std::endl;
+            //std::cout << "Received isAlive from node: " << node_identity << std::endl;
             last_alive_times[node_identity] = std::chrono::steady_clock::now();
         }
         else if (message == "updateCart") {
@@ -204,8 +215,8 @@ void Broker::check_alive_nodes() {
             if (now - last_alive_time > std::chrono::seconds(20)) {
                 std::cout << "Node " << node_identity << " is considered dead (no isAlive received in 20 seconds)" << std::endl;
                 // Remove the node from the ring
-                remove_node(node_identity);
-                it = last_alive_times.erase(it); // Remove from last_alive_times
+                //remove_node(node_identity);
+                //it = last_alive_times.erase(it); // Remove from last_alive_times
             }
             else {
                 ++it;
