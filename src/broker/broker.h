@@ -23,6 +23,7 @@ public:
     void handle_isAlive();
     void check_alive_nodes();  // Periodic check for node status
     void send_isAlive_request(const std::string& node_identity);
+    void replicateCart(const std::string& cart, const std::string& node_identity);
     void remove_node(const std::string& node_identity);
 
 private:
