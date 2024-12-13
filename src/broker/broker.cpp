@@ -20,9 +20,6 @@ Broker::Broker()
         xpubSocket.bind("tcp://*:5561");
         xsubSocket.bind("tcp://*:5562");
 
-        // Set SUB socket to subscribe to all messages
-        xsubSocket.setsockopt(ZMQ_SUBSCRIBE, "", 0);
-
         std::cout << "Broker initialized and sockets bound successfully." << std::endl;
     }
     catch (const zmq::error_t& e) {
@@ -43,7 +40,7 @@ Broker::~Broker() {
     zmq::pollitem_t items[] = {
         { static_cast<void*>(frontend), 0, ZMQ_POLLIN, 0 },
         { static_cast<void*>(backend), 0, ZMQ_POLLIN, 0 },
-        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 }  // Monitor "isAlive" messages from nodes
+        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 } // Add xSubSocket to poll items
     };
 
     // Start the thread to check alive nodes
@@ -105,7 +102,6 @@ Broker::~Broker() {
                     std::cout << "Registered worker: " << workerAddress << std::endl;
                 }
                 else {
-                    std::cout << "Received client address from worker: " << clientAddress << std::endl;
                     Utils::receiveEmptyFrame(backend);
                     std::string reply = s_recv(backend);
 
@@ -113,11 +109,17 @@ Broker::~Broker() {
                     s_sendmore(frontend, clientAddress);
                     s_sendmore(frontend, std::string("")); // Empty delimiter
                     s_send(frontend, reply);
+                    if (reply.substr(0, 4) == "Cart") { // If the reply starts with "Cart", that means that it was a PUT operation, so replicate it to other nodes
+                        Utils::receiveEmptyFrame(backend);
+                        std::string cart = s_recv(backend);
+                        std::thread(&Broker::replicateCart, this, cart, workerAddress).detach();
+                    }
                 }
             }
 
-            // Handle messages from nodes (isAlive check)
+            // Handle messages from nodes (isAlive check && replication)
             if (items[2].revents & ZMQ_POLLIN) {
+                std::cout << "Received something for xSubSocket" << std::endl;
                 handle_isAlive();
             }
         }
@@ -170,6 +172,14 @@ void Broker::handle_isAlive() {
             std::cout << "Received isAlive from node: " << node_identity << std::endl;
             last_alive_times[node_identity] = std::chrono::steady_clock::now();
         }
+        else if (message == "updateCart") {
+            Utils::receiveEmptyFrame(xsubSocket);
+            std::string cart = s_recv(xsubSocket);
+            s_sendmore(xpubSocket, node_identity);
+            s_sendmore(xpubSocket, std::string("cartUpdate"));
+            s_sendmore(xpubSocket, std::string(""));
+            s_send(xpubSocket, cart);
+        }
         else {
             std::cout << "Received unknown message from node " << node_identity << ": " << message << std::endl;
         }
@@ -209,12 +219,20 @@ void Broker::check_alive_nodes() {
     }
 }
 
+void Broker::replicateCart(const std::string &cart, const std::string &node_identity) {
+    s_sendmore(xpubSocket, node_identity);
+    s_sendmore(xpubSocket, std::string("cartUpdate"));
+    s_sendmore(xpubSocket, std::string(""));
+    s_send(xpubSocket, cart);
+}
+
+
 void Broker::send_isAlive_request(const std::string& node_identity) {
     try {
         // Send the node identity as a topic/message pair
         // Typically, PUB/SUB uses topics; here we use node_identity as a topic
         s_sendmore(xpubSocket, node_identity);  // Topic
-        s_send(xpubSocket, std::string("isAlive"));          // Message
+        s_send(xpubSocket, std::string("isAlive"));     // Message
         //std::cout << "Sent isAlive request to node: " << node_identity << std::endl;
     }
     catch (const zmq::error_t& e) {

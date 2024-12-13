@@ -36,8 +36,6 @@ int main() {
 
             clients[i].setCurrentCart(cart);
             clients[i].put();
-            clients[i].get(std::string("fffffffffffffffc3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed3"));
-            clients[i].saveCurrentCartToLocal();
         });
     }
 

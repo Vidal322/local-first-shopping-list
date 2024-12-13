@@ -21,9 +21,13 @@ private:
     const std::string id;
     std::mutex databaseMutex;
     DatabaseHandler databaseHandler;
+    zmq::context_t context;
+
+
     void defineDatabaseHandler();
     std::unique_ptr<zmq::socket_t> connect(zmq::context_t& context) const;
     void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    void sendReplication(const std::string& cart);
     void dealWithGet(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
     static void sendErrorMessage(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
 };

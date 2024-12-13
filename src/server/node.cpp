@@ -5,8 +5,11 @@
 #include <thread>
 
 
-Node::Node(int id): id("Worker-" + std::to_string(id)), databaseHandler("../src/server/database/Worker-" + std::to_string(id) + "/shoppingCart_") {
-}
+Node::Node(int id)
+        :   id("Worker-" + std::to_string(id)),
+            databaseHandler("../src/server/database/Worker-" + std::to_string(id) + "/shoppingCart_"),
+            context(1)
+{}
 
 std::string Node::getId() const{
     return this->id;
@@ -27,7 +30,6 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
 }
 
 [[noreturn]] void Node::start() {
-    zmq::context_t context(1);
     auto worker = connect(context);
 
     // Start listening to isAlive requests
@@ -86,7 +88,11 @@ void Node::listenForIsAlive(zmq::context_t &context) {
             s_send(reply, std::string("isAlive"));
         }
         else if (message == "cartUpdate") {
-
+            // Update the cart
+            Utils::receiveEmptyFrame(subscriber);
+            std::string cartData = s_recv(subscriber);
+            ShoppingCart cart = Utils::parseCart(cartData);
+            databaseHandler.save(cart);
         }
     }
 }
@@ -102,6 +108,7 @@ void Node::handleIsAliveRequest(const std::string& brokerAddr, const std::unique
 
 void Node::dealWithPut(const std::string& data, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker)
 {
+
     const ShoppingCart newCart = Utils::parseCart(data);
     const std::string newCartId = newCart.getId(); // here because if i used newCart.getId() directly in the if statement it would replace the cart alraedy in the shoppingCarts set
 
@@ -111,24 +118,25 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, c
 
     if (cart.getId() == "nonexistent"){
         databaseHandler.save(newCart);
-        if (!clientAddr.empty()) {
-            s_sendmore(*worker, clientAddr);
-            s_sendmore(*worker, std::string(""));
-        }
-        s_send(*worker, std::string("Cart added successfully"));
+        s_sendmore(*worker, clientAddr);
+        s_sendmore(*worker, std::string(""));
+        s_sendmore(*worker, std::string("Cart added successfully"));
+        s_sendmore(*worker, std::string(""));
+        s_send(*worker, newCart.toString());
         std::cout << "Cart added successfully" << std::endl;
     } else {
         cart.merge(newCart.getItems());
         databaseHandler.save(cart);
-        if (!clientAddr.empty()) {
-            s_sendmore(*worker, clientAddr);
-            s_sendmore(*worker, std::string(""));
-        }
-        s_send(*worker, std::string("Cart updated successfully"));
+        s_sendmore(*worker, clientAddr);
+        s_sendmore(*worker, std::string(""));
+        s_sendmore(*worker, std::string("Cart updated successfully"));
+        s_sendmore(*worker, std::string(""));
+        s_send(*worker, cart.toString());
         std::cout << "Cart updated successfully" << std::endl;
     }
     std::cout << " " << std::endl;
 }
+
 
 void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr, const std::unique_ptr<zmq::socket_t> &worker) {
     ShoppingCart cart = databaseHandler.load(cartId);
