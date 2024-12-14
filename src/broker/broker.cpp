@@ -125,18 +125,10 @@ Broker::~Broker() {
                 else {
                     Utils::receiveEmptyFrame(backend);
                     std::string reply = s_recv(backend);
-                    std::cout << "Received client address from worker:" + clientAddress << std::endl;
                     // Forward the reply to the client
                     s_sendmore(frontend, clientAddress);
                     s_sendmore(frontend, std::string("")); // Empty delimiter
                     s_send(frontend, reply);
-                    /*
-                    if (reply.substr(0, 4) == "Cart") { // If the reply starts with "Cart", that means that it was a PUT operation, so replicate it to other nodes
-                        Utils::receiveEmptyFrame(backend);
-                        std::string cart = s_recv(backend);
-                        std::thread(&Broker::replicateCart, this, cart, workerAddress).detach();
-                    }
-                    */
                 }
             }
 
