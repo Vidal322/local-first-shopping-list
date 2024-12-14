@@ -22,25 +22,24 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     std::string workerId = id;
     worker->setsockopt(ZMQ_IDENTITY, workerId.c_str(), workerId.size());
     worker->connect("tcp://localhost:5560");
-    //worker->setsockopt(ZMQ_RCVTIMEO, 5000); // Timeout of 5 seconds, for receiving the port, may be causing zmq error
+    worker->setsockopt(ZMQ_RCVTIMEO, 5000); // Timeout of 5 seconds, for receiving the port, may be causing zmq error
 
     for (int i = 0; i < 3; i++) {
         try {
             std::this_thread::sleep_for(std::chrono::seconds(1));
 
-            s_sendmore(*worker, std::string("REGISTER"));
+            s_send(*worker, std::string("REGISTER"));
 
             std::cout << "Sending registration request" << std::endl;
 
             Utils::receiveEmptyFrame(*worker);
 
-            std::cout << "Received empty frame" << std::endl;
-
             const std::string port = s_recv(*worker);
 
             auto binder = std::make_unique<zmq::socket_t>(context, ZMQ_DEALER);
             binder->setsockopt(ZMQ_IDENTITY, port.c_str(), port.size());
-            binder->bind("tcp://localhost:" + port);
+            std::cout << id << " binding to port " << port << std::endl;
+            binder->bind("tcp://*:" + port);
 
             s_sendmore(*worker, std::string("BINDING_PORT"));
             s_sendmore(*worker, std::string(""));
@@ -50,10 +49,10 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             std::string reply = s_recv(*worker);
 
             if (reply == "RECEIVED_PORT") {
-                worker->setsockopt(ZMQ_RCVTIMEO, -1); // Reset timeout to infinite
                 std::cout << "Port received successfully" << std::endl;
+                worker->setsockopt(ZMQ_RCVTIMEO, -1); // Reset timeout to infinite
                 // Create thread to listen for replication messages
-                std::thread([this, &binder]() {this->listenForReplication(binder);}).detach();
+                //std::thread([this, &binder]() {this->listenForReplication(binder);}).detach();
                 return worker;
             }
         }

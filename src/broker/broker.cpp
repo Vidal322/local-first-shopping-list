@@ -108,6 +108,7 @@ Broker::~Broker() {
 
                 // Check if it's a registration message
                 if (clientAddress == "REGISTER") {
+                    ++port;
                     s_sendmore(backend, workerAddress);
                     s_sendmore(backend, std::string(""));
                     s_send(backend, std::to_string(port));
@@ -120,7 +121,6 @@ Broker::~Broker() {
                     s_sendmore(backend, workerAddress);
                     s_sendmore(backend, std::string(""));
                     s_send(backend, std::string("RECEIVED_PORT"));
-                    port++;
                     register_worker(workerAddress);
                     workerPorts.insert(std::make_pair(workerAddress, portReceived));
                 }
