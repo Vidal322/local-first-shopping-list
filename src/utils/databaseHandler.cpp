@@ -4,7 +4,7 @@
 DatabaseHandler::DatabaseHandler(std::string url) {
     this->url = std::move(url);
 }
-void DatabaseHandler::save(const ShoppingCart &cart) {
+void DatabaseHandler::save(const ShoppingCart &cart) const{
     std::string fileContent = buildFileContent(cart);
 
     { //TODO use locks in here, so that the file is not written by multiple threads at the same time (when everything is done)
@@ -12,7 +12,7 @@ void DatabaseHandler::save(const ShoppingCart &cart) {
     }
 }
 
-std::string DatabaseHandler::buildFileContent(const ShoppingCart &cart) {
+std::string DatabaseHandler::buildFileContent(const ShoppingCart &cart) const{
     std::ostringstream fileContent;
     fileContent << "elements:\n";
     for (auto item : cart.getItems().getElements()) {
@@ -54,7 +54,7 @@ void DatabaseHandler::writeToFile(const ShoppingCart &cart, const std::string &f
     file.close();
 }
 
-ShoppingCart DatabaseHandler::load(const std::string& idCart) {
+ShoppingCart DatabaseHandler::load(const std::string& idCart) const{
     std::string filename = url + idCart + ".txt";
     std::ifstream file;
     { //TODO use locks in here, so that the file is not read by multiple threads at the same time (when everything is done)

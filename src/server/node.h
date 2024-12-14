@@ -16,7 +16,7 @@ public:
     void writeQueue(const std::string& message);
     [[noreturn]] void start();
     void listenForIsAlive(zmq::context_t& context);
-    void listenForReplication(const std::unique_ptr<zmq::socket_t>& listener);
+    void listenForReplication(const std::unique_ptr<zmq::socket_t>& listener) const;
     void handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const;
 private:
     const std::string id;

@@ -12,13 +12,13 @@ class DatabaseHandler{
 public:
     DatabaseHandler();
     DatabaseHandler(std::string id);
-    void save(const ShoppingCart& cart);
-    ShoppingCart load(const std::string& id);
+    void save(const ShoppingCart& cart) const;
+    ShoppingCart load(const std::string& id) const;
     DatabaseHandler& operator=(DatabaseHandler&& other) noexcept;
 private:
     std::string url; // URL of the database
     std::mutex fileMutex; // Mutex to lock the file when writing to it
-    std::string buildFileContent(const ShoppingCart& cart);
+    std::string buildFileContent(const ShoppingCart& cart) const;
     void writeToFile(const ShoppingCart& cart, const std::string& fileContent) const;
 };
 

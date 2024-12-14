@@ -4,6 +4,8 @@
 #include <iostream>
 #include <stdexcept>
 
+int Broker::port = 6000; // Initialize port number
+
 Broker::Broker()
     : context(1),                      // Initialize ZeroMQ context with 1 I/O thread
       frontend(context, ZMQ_ROUTER),   // Initialize ROUTER socket for frontend
@@ -11,7 +13,6 @@ Broker::Broker()
       xpubSocket(context, ZMQ_PUB),    // Initialize PUB socket
       xsubSocket(context, ZMQ_SUB)     // Initialize SUB socket
 {
-    port = 6000;
     try {
         // Bind frontend and backend sockets
         frontend.bind("tcp://*:5559");
@@ -102,6 +103,9 @@ Broker::~Broker() {
                 std::string workerAddress = s_recv(backend);
                 std::string clientAddress = s_recv(backend);
 
+                std::cout << "Worker address: " << workerAddress << std::endl;
+                std::cout << "Client address: " << clientAddress << std::endl;
+
                 // Check if it's a registration message
                 if (clientAddress == "REGISTER") {
                     s_sendmore(backend, workerAddress);
@@ -118,7 +122,7 @@ Broker::~Broker() {
                     s_send(backend, std::string("RECEIVED_PORT"));
                     port++;
                     register_worker(workerAddress);
-                    workerPorts.insert(workerAddress, portReceived);
+                    workerPorts.insert(std::make_pair(workerAddress, portReceived));
                 }
                 else {
                     Utils::receiveEmptyFrame(backend);

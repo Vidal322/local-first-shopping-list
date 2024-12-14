@@ -22,7 +22,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     std::string workerId = id;
     worker->setsockopt(ZMQ_IDENTITY, workerId.c_str(), workerId.size());
     worker->connect("tcp://localhost:5560");
-    worker->setsockopt(ZMQ_RCVTIMEO, 5000); // Timeout of 5 seconds, for receiving the port
+    //worker->setsockopt(ZMQ_RCVTIMEO, 5000); // Timeout of 5 seconds, for receiving the port, may be causing zmq error
 
     for (int i = 0; i < 3; i++) {
         try {
@@ -30,7 +30,12 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
 
             s_sendmore(*worker, std::string("REGISTER"));
 
+            std::cout << "Sending registration request" << std::endl;
+
             Utils::receiveEmptyFrame(*worker);
+
+            std::cout << "Received empty frame" << std::endl;
+
             const std::string port = s_recv(*worker);
 
             auto binder = std::make_unique<zmq::socket_t>(context, ZMQ_DEALER);
@@ -48,7 +53,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
                 worker->setsockopt(ZMQ_RCVTIMEO, -1); // Reset timeout to infinite
                 std::cout << "Port received successfully" << std::endl;
                 // Create thread to listen for replication messages
-                std::thread(&Node::listenForReplication, this, std::ref(*binder)).detach();
+                std::thread([this, &binder]() {this->listenForReplication(binder);}).detach();
                 return worker;
             }
         }
@@ -143,7 +148,7 @@ void Node::listenForIsAlive(zmq::context_t &context) {
 }
 
 
-void Node::listenForReplication(const std::unique_ptr<zmq::socket_t> &listener) {
+void Node::listenForReplication(const std::unique_ptr<zmq::socket_t> &listener) const{
     while (true) {
         std::string workerId = s_recv(*listener);
         std::string message = s_recv(*listener);
