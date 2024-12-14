@@ -103,9 +103,6 @@ Broker::~Broker() {
                 std::string workerAddress = s_recv(backend);
                 std::string clientAddress = s_recv(backend);
 
-                std::cout << "Worker address: " << workerAddress << std::endl;
-                std::cout << "Client address: " << clientAddress << std::endl;
-
                 // Check if it's a registration message
                 if (clientAddress == "REGISTER") {
                     ++port;
@@ -114,7 +111,6 @@ Broker::~Broker() {
                     s_send(backend, std::to_string(port));
                 }
                 else if (clientAddress == "BINDING_PORT") {
-                    std::cout << workerAddress << "binding port: " << port << std::endl;
                     Utils::receiveEmptyFrame(backend);
                     std::string portReceived = s_recv(backend);
                     std::cout << "Registered worker: " << workerAddress << std::endl;
@@ -122,12 +118,13 @@ Broker::~Broker() {
                     s_sendmore(backend, std::string(""));
                     s_send(backend, std::string("RECEIVED_PORT"));
                     register_worker(workerAddress);
+                    std::cout << "Worker " << workerAddress << " registered with port " << portReceived << std::endl;
                     workerPorts.insert(std::make_pair(workerAddress, portReceived));
                 }
                 else {
                     Utils::receiveEmptyFrame(backend);
                     std::string reply = s_recv(backend);
-
+                    std::cout << "Received reply from worker: " << reply << std::endl;
                     // Forward the reply to the client
                     s_sendmore(frontend, clientAddress);
                     s_sendmore(frontend, std::string("")); // Empty delimiter

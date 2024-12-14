@@ -38,7 +38,6 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
 
             auto binder = std::make_unique<zmq::socket_t>(context, ZMQ_DEALER);
             binder->setsockopt(ZMQ_IDENTITY, port.c_str(), port.size());
-            std::cout << id << " binding to port " << port << std::endl;
             binder->bind("tcp://*:" + port);
 
             s_sendmore(*worker, std::string("BINDING_PORT"));
@@ -52,7 +51,9 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
                 std::cout << "Port received successfully" << std::endl;
                 worker->setsockopt(ZMQ_RCVTIMEO, -1); // Reset timeout to infinite
                 // Create thread to listen for replication messages
-                //std::thread([this, &binder]() {this->listenForReplication(binder);}).detach();
+                std::thread([this, binder=std::move(binder)]() {
+                    this->listenForReplication(std::unique_ptr<zmq::socket_t>(binder.get()));
+                }).detach();
                 return worker;
             }
         }
@@ -204,18 +205,14 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, c
         databaseHandler.save(newCart);
         s_sendmore(*worker, clientAddr);
         s_sendmore(*worker, std::string(""));
-        s_sendmore(*worker, std::string("Cart added successfully"));
-        s_sendmore(*worker, std::string(""));
-        s_send(*worker, newCart.toString());
+        s_send(*worker, std::string("Cart added successfully"));
         std::cout << "Cart added successfully" << std::endl;
     } else {
         cart.merge(newCart.getItems());
         databaseHandler.save(cart);
         s_sendmore(*worker, clientAddr);
         s_sendmore(*worker, std::string(""));
-        s_sendmore(*worker, std::string("Cart updated successfully"));
-        s_sendmore(*worker, std::string(""));
-        s_send(*worker, cart.toString());
+        s_send(*worker, std::string("Cart updated successfully"));
         std::cout << "Cart updated successfully" << std::endl;
     }
     std::thread(&Node::sendReplication, this, newCartId, ports).detach();
