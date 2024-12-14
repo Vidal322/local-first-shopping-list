@@ -25,6 +25,7 @@ int main(int argc, char* argv[]) {
     }
     cout << "Node number: " << nodeNum << endl;
     for (int i = 0; i < nodeNum; i++) {
+        sleep(0.5);
         workerThreads.emplace_back([i]() {
             Node* node = new Node(i+1);
             node->start();

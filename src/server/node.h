@@ -16,6 +16,7 @@ public:
     void writeQueue(const std::string& message);
     [[noreturn]] void start();
     void listenForIsAlive(zmq::context_t& context);
+    void listenForReplication(zmq::context_t& context, const std::string& port) const;
     void handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const;
 private:
     const std::string id;
@@ -26,9 +27,9 @@ private:
 
     void defineDatabaseHandler();
     std::unique_ptr<zmq::socket_t> connect(zmq::context_t& context) const;
-    void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
-    void sendReplication(const std::string& cart);
-    void dealWithGet(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
+    void dealWithPut(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker, const std::vector<std::string>& ports);
+    void sendReplication(const std::string& cart, const std::vector<std::string>& ports);
+    void dealWithGet(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker, const std::vector<std::string>& ports);
     static void sendErrorMessage(const std::string& message, const std::string& clientAddr, const std::unique_ptr<zmq::socket_t> &worker);
 };
 
