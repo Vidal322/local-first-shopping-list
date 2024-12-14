@@ -99,11 +99,17 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             std::string request = s_recv(*worker);   // Actual request
             Utils::receiveEmptyFrame(*worker);  // Empty frame
             std::string data = s_recv(*worker); // cartId or cart, depending on the request
-            std::cout << id << " received request: " << request << std::endl;
-            std::vector <std::string> replicaPorts;
             Utils::receiveEmptyFrame(*worker);  // Empty frame
-            while (s_recv(*worker) != "END_PORTS") {
-                replicaPorts.push_back(s_recv(*worker));
+            std::vector <std::string> replicaPorts;
+            std::string port = "";
+            while (true) {
+                port = s_recv(*worker);
+                std::cout << "Received port: " << port << std::endl;
+                if (port == "END_PORTS") {
+                    break;
+                }
+                replicaPorts.push_back(port);
+                Utils::receiveEmptyFrame(*worker);  // Empty frame
             }
             if (request == "PUT") {
                 dealWithPut(data, identity, worker, replicaPorts);

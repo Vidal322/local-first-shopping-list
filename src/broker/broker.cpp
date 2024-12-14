@@ -93,6 +93,7 @@ Broker::~Broker() {
                 s_sendmore(backend, std::string("")); // Empty message
                 for (size_t i = 1; i < worker_identity.size(); i++) {
                     s_sendmore(backend, worker_identity[i]);
+                    s_sendmore(backend, std::string(""));
                 }
                 s_send(backend, std::string("END_PORTS")); // Empty message
             }
@@ -124,7 +125,7 @@ Broker::~Broker() {
                 else {
                     Utils::receiveEmptyFrame(backend);
                     std::string reply = s_recv(backend);
-                    std::cout << "Received reply from worker: " << reply << std::endl;
+                    std::cout << "Received client address from worker:" + clientAddress << std::endl;
                     // Forward the reply to the client
                     s_sendmore(frontend, clientAddress);
                     s_sendmore(frontend, std::string("")); // Empty delimiter
