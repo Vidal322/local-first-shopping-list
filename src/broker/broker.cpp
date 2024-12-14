@@ -11,6 +11,7 @@ Broker::Broker()
       xpubSocket(context, ZMQ_PUB),    // Initialize PUB socket
       xsubSocket(context, ZMQ_SUB)     // Initialize SUB socket
 {
+    port = 6000;
     try {
         // Bind frontend and backend sockets
         frontend.bind("tcp://*:5559");
@@ -59,7 +60,7 @@ Broker::~Broker() {
                 std::cout << "Request: " << request << std::endl;
                 Utils::receiveEmptyFrame(frontend);
                 std::string cartId = s_recv(frontend);
-                std::string worker_identity;
+                std::vector<std::string> worker_identity; // this vector will contain first the worker and then the ports that this worker should replicate to
 
                 // Choose worker based on consistent hashing
                 if (request == "PUT") { // get id from the cart string
@@ -70,24 +71,29 @@ Broker::~Broker() {
                         std::string extracted_id = match[1];
                         extracted_id.erase(std::remove(extracted_id.begin(), extracted_id.end(), ' '), extracted_id.end());
 
-                        worker_identity = choose_worker(extracted_id);
+                        worker_identity = choose_worker_and_replicas(extracted_id);
 
                     } else {
                         std::cerr << "Failed to extract ID from cartId: " << cartId << std::endl;
                     }
                 }
                 else {
-                    worker_identity = choose_worker(cartId);
+                    worker_identity = choose_worker_and_replicas(cartId);
                 }
 
                 // Forward the request to the chosen worker
-                s_sendmore(backend, worker_identity);
+                s_sendmore(backend, worker_identity[0]);
                 s_sendmore(backend, std::string("")); // Empty delimiter
                 s_sendmore(backend, client_identity);  // Include client identity for routing back
                 s_sendmore(backend, std::string("")); // Empty delimiter
                 s_sendmore(backend, request);
                 s_sendmore(backend, std::string("")); // Empty delimiter
-                s_send(backend, cartId);
+                s_sendmore(backend, cartId);
+                s_sendmore(backend, std::string("")); // Empty message
+                for (size_t i = 1; i < worker_identity.size(); i++) {
+                    s_sendmore(backend, worker_identity[i]);
+                }
+                s_send(backend, std::string("END_PORTS")); // Empty message
             }
 
             // Handle messages from workers
@@ -98,8 +104,21 @@ Broker::~Broker() {
 
                 // Check if it's a registration message
                 if (clientAddress == "REGISTER") {
-                    register_worker(workerAddress);
+                    s_sendmore(backend, workerAddress);
+                    s_sendmore(backend, std::string(""));
+                    s_send(backend, std::to_string(port));
+                }
+                else if (clientAddress == "BINDING_PORT") {
+                    std::cout << workerAddress << "binding port: " << port << std::endl;
+                    Utils::receiveEmptyFrame(backend);
+                    std::string portReceived = s_recv(backend);
                     std::cout << "Registered worker: " << workerAddress << std::endl;
+                    s_sendmore(backend, workerAddress);
+                    s_sendmore(backend, std::string(""));
+                    s_send(backend, std::string("RECEIVED_PORT"));
+                    port++;
+                    register_worker(workerAddress);
+                    workerPorts.insert(workerAddress, portReceived);
                 }
                 else {
                     Utils::receiveEmptyFrame(backend);
@@ -109,11 +128,13 @@ Broker::~Broker() {
                     s_sendmore(frontend, clientAddress);
                     s_sendmore(frontend, std::string("")); // Empty delimiter
                     s_send(frontend, reply);
+                    /*
                     if (reply.substr(0, 4) == "Cart") { // If the reply starts with "Cart", that means that it was a PUT operation, so replicate it to other nodes
                         Utils::receiveEmptyFrame(backend);
                         std::string cart = s_recv(backend);
                         std::thread(&Broker::replicateCart, this, cart, workerAddress).detach();
                     }
+                    */
                 }
             }
 
@@ -142,8 +163,8 @@ void Broker::register_worker(const std::string& worker_identity) { // need to us
     std::cout << "Worker " << worker_identity << " added to the worker queue." << std::endl;
 }
 
-std::string Broker::choose_worker(const std::string& cartId) {
-    std::lock_guard<std::mutex> lock(workerQueueMutex);
+std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& cartId) {
+    std::lock_guard<std::mutex> lock(workerQueueMutex); //TODO this lock maybe is slowing down the system, since this function is called a lot, need to test
     if (workerQueue.empty()) {
         throw std::runtime_error("No workers available for assignment");
     }
@@ -155,12 +176,22 @@ std::string Broker::choose_worker(const std::string& cartId) {
     }
     std::cout << "Hash: " << hash << std::endl;
     // Determine the worker index based on consistent hashing
+
     size_t workerIndex = (hash * workerQueue.size()) / MAX_ID;
     workerIndex = workerIndex % workerQueue.size(); // Ensure it wraps around
 
-    std::string chosen_worker = workerQueue[workerIndex];
-    std::cout << "Chosen worker for cartId " << cartId << ": " << chosen_worker << std::endl;
-    return chosen_worker;
+    int numReplicas = workerQueue.size() / 2 + 1; // TODO Change the workerQueue.size() to the number of nodes that still are alive
+    std::vector<std::string> toReturn = {};
+    toReturn.push_back(workerQueue[workerIndex]);
+    while (numReplicas) { //TODO same here, need to check if the node is alive
+        workerIndex = (workerIndex + 1);
+        if (workerIndex == workerQueue.size()) {
+            workerIndex = 0; // Wrap around
+        }
+        toReturn.push_back(workerPorts[workerQueue[workerIndex]]); // Add the port to the vector, corresponding to the worker
+        numReplicas--;
+    }
+    return toReturn;
 }
 
 void Broker::handle_isAlive() {

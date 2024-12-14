@@ -22,15 +22,56 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     std::string workerId = id;
     worker->setsockopt(ZMQ_IDENTITY, workerId.c_str(), workerId.size());
     worker->connect("tcp://localhost:5560");
+    worker->setsockopt(ZMQ_RCVTIMEO, 5000); // Timeout of 5 seconds, for receiving the port
 
-    int linger = 0;
-    worker->setsockopt(ZMQ_LINGER, &linger, sizeof(linger));
-    s_send(*worker, std::string("REGISTER"));
-    return worker;
+    for (int i = 0; i < 3; i++) {
+        try {
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+
+            s_sendmore(*worker, std::string("REGISTER"));
+
+            Utils::receiveEmptyFrame(*worker);
+            const std::string port = s_recv(*worker);
+
+            auto binder = std::make_unique<zmq::socket_t>(context, ZMQ_DEALER);
+            binder->setsockopt(ZMQ_IDENTITY, port.c_str(), port.size());
+            binder->bind("tcp://localhost:" + port);
+
+            s_sendmore(*worker, std::string("BINDING_PORT"));
+            s_sendmore(*worker, std::string(""));
+            s_send(*worker, port);
+
+            Utils::receiveEmptyFrame(*worker);
+            std::string reply = s_recv(*worker);
+
+            if (reply == "RECEIVED_PORT") {
+                worker->setsockopt(ZMQ_RCVTIMEO, -1); // Reset timeout to infinite
+                std::cout << "Port received successfully" << std::endl;
+                // Create thread to listen for replication messages
+                std::thread(&Node::listenForReplication, this, std::ref(*binder)).detach();
+                return worker;
+            }
+        }
+        catch (const zmq::error_t& e) {
+            if (e.num() == EAGAIN) {
+                std::cerr << "Timeout reached while waiting for response. Retrying..." << std::endl;
+            } else {
+                std::cerr << "ZeroMQ error: " << e.what() << std::endl;
+            }
+        }
+        catch (const std::exception& e) {
+            std::cerr << "Exception: " << e.what() << std::endl;
+        }
+    }
+    return nullptr;
 }
 
 [[noreturn]] void Node::start() {
     auto worker = connect(context);
+    if (worker == nullptr) {
+        std::cerr << "Failed to connect to broker" << std::endl;
+        return;
+    }
 
     // Start listening to isAlive requests
     std::thread(&Node::listenForIsAlive, this, std::ref(context)).detach();
@@ -54,7 +95,11 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             Utils::receiveEmptyFrame(*worker);  // Empty frame
             std::string data = s_recv(*worker); // cartId or cart, depending on the request
             std::cout << id << " received request: " << request << std::endl;
-
+            std::vector <std::string> replicaPorts;
+            Utils::receiveEmptyFrame(*worker);  // Empty frame
+            while (s_recv(*worker) != "END_PORTS") {
+                replicaPorts.push_back(s_recv(*worker));
+            }
             if (request == "PUT") {
                 dealWithPut(data, identity, worker);
             } else if (request == "GET") {
@@ -96,6 +141,41 @@ void Node::listenForIsAlive(zmq::context_t &context) {
         }
     }
 }
+
+
+void Node::listenForReplication(const std::unique_ptr<zmq::socket_t> &listener) {
+    while (true) {
+        std::string workerId = s_recv(*listener);
+        std::string message = s_recv(*listener);
+        if (message == "GET_REPLICATION") { // The other node is asking for a cart
+            Utils::receiveEmptyFrame(*listener);
+            std::string cartId = s_recv(*listener);
+            ShoppingCart cart = databaseHandler.load(cartId);
+
+            s_sendmore(*listener, workerId);
+            s_sendmore(*listener, std::string(""));
+            s_send(*listener, cart.toString());
+        }
+        else if (message == "PUT_REPLICATION") { // The other node is sending a cart
+            Utils::receiveEmptyFrame(*listener);
+            std::string cartData = s_recv(*listener);
+            ShoppingCart cart = Utils::parseCart(cartData);
+            ShoppingCart oldCart = databaseHandler.load(cart.getId());
+            if (oldCart.getId() != "nonexistent") { // If the cart already exists, merge the items
+                oldCart.merge(cart.getItems());
+            }
+            databaseHandler.save(cart);
+
+            s_sendmore(*listener, workerId);
+            s_sendmore(*listener, std::string(""));
+            s_send(*listener, std::string("CART_SAVE_SUCCESS"));
+        }
+        else {
+            std::cerr << "Received unknown message from node " << workerId << ": " << message << std::endl;
+        }
+    }
+}
+
 
 void Node::handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const
 {
@@ -144,10 +224,8 @@ void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr,
         sendErrorMessage("Cart " + cart.getId() + " not found", clientAddr, worker);
     }
     else{
-        if (!clientAddr.empty()) {
-            s_sendmore(*worker, clientAddr);  // Client identity
-            s_sendmore(*worker, std::string(""));       // Empty frame
-        }
+        s_sendmore(*worker, clientAddr);  // Client identity
+        s_sendmore(*worker, std::string(""));       // Empty frame
         s_send(*worker, cart.toString()); // The cart
     }
 
