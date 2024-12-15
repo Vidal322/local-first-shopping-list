@@ -21,10 +21,28 @@ int main(int argc, char* argv[]) {
     cout << "Node number: " << nodeNum << endl;
     for (int i = 0; i < nodeNum; i++) {
         sleep(0.5);
-        workerThreads.emplace_back([i]() {
+        workerThreads.emplace_back([]() {
             Node* node = new Node(rand() % 1000000000);
             node->start();
         });
+    }
+    sleep(5);
+    while (true) {
+        std::string command;
+        std::cout << "Enter 'add' to add new(s) worker(s)" << std::endl;
+        std::cin >> command;
+        if (command == "add") {
+            std::cout << "Enter the number of workers to add: ";
+            int numWorkers;
+            std::cin >> numWorkers;
+            for (int i = 0; i < numWorkers; i++) {
+                sleep(0.5);
+                workerThreads.emplace_back([]() {
+                    Node* node = new Node(rand() % 1000000000);
+                    node->start();
+                });
+            }
+        }
     }
 
     for (auto& thread : workerThreads) {

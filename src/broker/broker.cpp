@@ -35,7 +35,7 @@ Broker::Broker()
     zmq::pollitem_t items[] = {
         { static_cast<void*>(frontend), 0, ZMQ_POLLIN, 0 },
         { static_cast<void*>(backend), 0, ZMQ_POLLIN, 0 },
-        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 } // Add xSubSocket to poll items NOT WORKING
+        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 } // Add xSubSocket to poll items
     };
 
     // Start the thread to check alive nodes
@@ -207,10 +207,12 @@ std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& c
 }
 
 void Broker::check_alive_nodes() {
+    int size = 0;
+    bool sendReplication = false;
     while (true) {
         std::this_thread::sleep_for(std::chrono::seconds(10));  // Check every 10 seconds
         {
-            std::scoped_lock lock(workerQueueMutex, aliveNodesMutex);
+            std::scoped_lock lock(workerQueueMutex, lastAliveTimesMutex);
             aliveNodes = 0;
 
             for (auto it = last_alive_times.begin(); it != last_alive_times.end(); ) {
@@ -221,9 +223,6 @@ void Broker::check_alive_nodes() {
                 auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
                 if (now - last_alive_time > std::chrono::seconds(20)) {
                     std::cout << "Node " << node_identity << " is considered dead (no isAlive received in 20 seconds)" << std::endl;
-                    // Remove the node from the ring
-                    //remove_node(node_identity);
-                    //it = last_alive_times.erase(it); // Remove from last_alive_times
                 }
                 else {
                     ++aliveNodes;
@@ -232,8 +231,12 @@ void Broker::check_alive_nodes() {
             }
 
             std::cout << aliveNodes << " nodes are alive." << std::endl;
+            if (sendReplication) {
+                sendReplication = false;
+                std::cout << "Sending replication to newer nodes" << std::endl;
+                //sendReplication();
+            }
         }
-
         // Send "isAlive" request to all remaining nodes
         send_isAlive_request();
     }
