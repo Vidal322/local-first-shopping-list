@@ -65,7 +65,7 @@ bool Element<T>::operator<(const Element& other) const {
 
 template <typename T>
 bool Element<T>::operator==(const Element& other) const {
-    return id == other.id;
+    return value == other.value;
 }
 
 template <typename T>

@@ -123,8 +123,6 @@ void Client::addItem(Item *item) {
 
 void Client::removeItem(Item *item) {
     currentCart.removeItem(item);
-    std::cout << item->getName();
-    currentCart.printItems();
     databaseHandler.save(currentCart);
 }
 

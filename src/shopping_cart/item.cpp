@@ -37,3 +37,7 @@ void Item::replaceNewlines(std::string& str) {
     }
     std::replace(str.begin(), str.end(), '\n', ' ');
 }
+
+bool Item::operator==(const Item& other) const {
+    return name == other.name;
+}

@@ -19,6 +19,9 @@ public:
     // Convert item to string representation
     std::string toString() const;
 
+    bool operator==(const Item& other) const;
+
+
 private:
     std::string name;
     // Helper function to replace newlines in item names

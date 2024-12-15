@@ -54,7 +54,7 @@ int Menu::showMenu(Client& client) {
                 cin.ignore();
                 std::getline(cin, itemName);
 
-                Item* item = new Item(itemName);
+                const auto item = new Item(itemName);
                 client.removeItem(item);
                 cout << "\nItem removed from cart.\n";
                 break;

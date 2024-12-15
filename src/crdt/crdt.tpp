@@ -10,7 +10,7 @@ void AddWinSet<T>::add(T&& value) {
 template <typename T>
 void AddWinSet<T>::rmv(const T& value) {
     for (auto it = elements.begin(); it != elements.end(); ++it) {
-        if (it->getValue() == value) {
+        if (*it->getValue() == *value) {
             removedIds.insert(it->getId());
         }
     }
