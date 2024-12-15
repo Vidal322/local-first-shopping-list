@@ -10,8 +10,8 @@ Broker::Broker()
     : context(1),                      // Initialize ZeroMQ context with 1 I/O thread
       frontend(context, ZMQ_ROUTER),   // Initialize ROUTER socket for frontend
       backend(context, ZMQ_ROUTER),    // Initialize ROUTER socket for backend
-      xpubSocket(context, ZMQ_PUB),    // Initialize PUB socket
-      xsubSocket(context, ZMQ_SUB)     // Initialize SUB socket
+      xpubSocket(context, ZMQ_PUB)     // Initialize PUB socket
+      //xsubSocket(context, ZMQ_SUB)     // Initialize SUB socket NOT WORKING
 {
     try {
         // Bind frontend and backend sockets
@@ -20,7 +20,7 @@ Broker::Broker()
 
         // Bind PUB and SUB sockets for isAlive messages
         xpubSocket.bind("tcp://*:5561");
-        xsubSocket.bind("tcp://*:5562");
+        //xsubSocket.bind("tcp://*:5562"); // NOT WORKING
 
         std::cout << "Broker initialized and sockets bound successfully." << std::endl;
     }
@@ -42,7 +42,7 @@ Broker::~Broker() {
     zmq::pollitem_t items[] = {
         { static_cast<void*>(frontend), 0, ZMQ_POLLIN, 0 },
         { static_cast<void*>(backend), 0, ZMQ_POLLIN, 0 },
-        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 } // Add xSubSocket to poll items
+        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 } // Add xSubSocket to poll items NOT WORKING
     };
 
     // Start the thread to check alive nodes
@@ -104,6 +104,9 @@ Broker::~Broker() {
                 std::string workerAddress = s_recv(backend);
                 std::string clientAddress = s_recv(backend);
 
+                //std::cout << "workerAddress: " << workerAddress << std::endl;
+                //std::cout << "clientAddress: " << clientAddress << std::endl;
+
                 // Check if it's a registration message
                 if (clientAddress == "REGISTER") {
                     ++port;
@@ -122,6 +125,18 @@ Broker::~Broker() {
                     std::cout << "Worker " << workerAddress << " registered with port " << portReceived << std::endl;
                     workerPorts.insert(std::make_pair(workerAddress, portReceived));
                 }
+                else if(clientAddress == "isAlive") {
+                    std::cout << "Received isAlive from node: " << workerAddress << std::endl;
+                    last_alive_times[workerAddress] = std::chrono::steady_clock::now();
+                }
+                else if (clientAddress == "updateCart") {
+                    Utils::receiveEmptyFrame(xsubSocket);
+                    std::string cart = s_recv(xsubSocket);
+                    s_sendmore(xpubSocket, workerAddress);
+                    s_sendmore(xpubSocket, std::string("cartUpdate"));
+                    s_sendmore(xpubSocket, std::string(""));
+                    s_send(xpubSocket, cart);
+                }
                 else {
                     Utils::receiveEmptyFrame(backend);
                     std::string reply = s_recv(backend);
@@ -132,11 +147,11 @@ Broker::~Broker() {
                 }
             }
 
-            // Handle messages from nodes (isAlive check && replication)
-            if (items[2].revents & ZMQ_POLLIN) {
-                std::cout << "Received something for xSubSocket" << std::endl;
-                handle_isAlive();
-            }
+            // Handle messages from nodes (isAlive check && replication) NOT WORKING
+            //if (items[2].revents & ZMQ_POLLIN) {
+            //    std::cout << "Received something for xSubSocket" << std::endl;
+            //    handle_isAlive();
+            //}
         }
         catch (const zmq::error_t& e) {
             std::cerr << "ZeroMQ error in poll loop: " << e.what() << std::endl;
@@ -194,7 +209,7 @@ std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& c
     return toReturn;
 }
 
-void Broker::handle_isAlive() {
+void Broker::handle_isAlive() { //NOT WORKING
     try {
         std::string node_identity = s_recv(xsubSocket);
         std::string message = s_recv(xsubSocket);

@@ -75,7 +75,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     }
 
     // Start listening to isAlive requests
-    std::thread(&Node::listenForIsAlive, this, std::ref(context)).detach();
+    std::thread(&Node::listenForIsAlive, this, std::ref(context), std::ref(worker)).detach();
 
     zmq::pollitem_t items[] = {
         { *worker, 0, ZMQ_POLLIN, 0 }
@@ -117,25 +117,23 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     }
 }
 
-void Node::listenForIsAlive(zmq::context_t &context) {
+void Node::listenForIsAlive(zmq::context_t &context, const std::unique_ptr<zmq::socket_t> &worker) {
+
     zmq::socket_t subscriber(context, ZMQ_SUB);
     subscriber.connect("tcp://localhost:5561");
     subscriber.setsockopt(ZMQ_SUBSCRIBE, "", 0);  // Subscribe to all messages
-
+    std::string workerId = id;
 
     while (true) {
         std::string brokerId = s_recv(subscriber);
         std::string message = s_recv(subscriber);
 
         if (message == "isAlive") {
-            std::cout << id << " received isAlive request from broker " << brokerId << std::endl;
+            //std::cout << workerId << " received isAlive request from broker " << brokerId << std::endl;
 
-            zmq::socket_t reply(context, ZMQ_DEALER);
-            reply.setsockopt(ZMQ_IDENTITY, id.c_str(), id.size());
-            reply.connect("tcp://localhost:5560");
+            s_send(*worker, std::string("isAlive"));
 
-            s_sendmore(reply, brokerId);
-            s_send(reply, std::string("isAlive"));
+            //handleIsAliveRequest(brokerId, worker);
         }
         else if (message == "cartUpdate") {
             // Update the cart
