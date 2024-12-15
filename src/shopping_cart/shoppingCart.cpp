@@ -46,7 +46,7 @@ void ShoppingCart::addItem(Item*&& item) {
 
 // Remove an item from the cart
 void ShoppingCart::removeItem(Item* item) {
-    this->items.rmv(item);
+    this->items.rmv(std::move(item));
 }
 
 // Set the items (useful for database loading)

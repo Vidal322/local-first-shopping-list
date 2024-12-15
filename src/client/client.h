@@ -18,11 +18,13 @@ public:
     void loadCartFromLocal(const std::string& id);
     void addItem(Item* item);
     void removeItem(Item* item);
-    void saveCurrentCartToLocal();
+    void saveCurrentCartToLocal() const;
     void get(const std::string& message);
-    void put();
+    void put() const;
     void setCurrentCart(const ShoppingCart& cart);
+    void syncCartWithServer();
     std::string getId();
+    ShoppingCart getCurrentCart();
 private:
     std::string clientId;
     ShoppingCart currentCart;

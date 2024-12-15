@@ -1,46 +1,22 @@
 #include <iostream>
-#include <vector>
-#include <thread>
-#include <string>
-#include <random>
-#include "databaseHandler.h"
-
 #include "client.h"
+#include "menu.h"
 
 int main() {
-    const int numClients = 2; // Number of clients
-    const std::vector<std::string> cartIDs = {
-        "140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed3",
-        "140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed4"
-    };
+    // Create a client
+    Client client;
 
-    std::vector<Client> clients(numClients);
-    std::vector<std::thread> threads;
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dist(0, cartIDs.size() - 1);
+    // Create a menu
+    Menu menu;
 
-    for (int i = 0; i < numClients; ++i) {
-        threads.emplace_back([&clients, &cartIDs, i, &dist, &gen](){
-            ShoppingCart cart;
-            cart.setId(cartIDs[dist(gen)]);
-            Item item1("Item 1");
-            Item item2("Item 2");
-            if(i % 2 == 0) {
-                cart.setId("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed3");
-                cart.addItem(&item1);
-            }
-            else {
-                cart.addItem(&item2);
-            }
+    // Run the menu for the client
+    std::cout << "Welcome to the Shopping Cart System!\n";
 
-            clients[i].get("140d80d76219db9a3ad5943fd518018ef24ad0ff5cd8f4f9606da4a0a051eed3");
-        });
-    }
-
-    // Wait for all threads to complete
-    for (auto& thread : threads) {
-        thread.join();
+    while (true) {
+        if (menu.showMenu(client) == 0) {
+            std::cout << "Exiting the Shopping Cart System. Goodbye!\n";
+            break;
+        }
     }
 
     return 0;
