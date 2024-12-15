@@ -29,6 +29,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             std::this_thread::sleep_for(std::chrono::seconds(1));
 
             s_send(*worker, std::string("REGISTER"));
+            worker->setsockopt(ZMQ_RCVTIMEO, -1);
 
             std::cout << "Sending registration request" << std::endl;
 
@@ -67,7 +68,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     return nullptr;
 }
 
-[[noreturn]] void Node::start() {
+[[noreturn]] void Node::start(bool freeze) {
     auto worker = connect(context);
     if (worker == nullptr) {
         std::cerr << "Failed to connect to broker" << std::endl;
@@ -75,7 +76,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     }
 
     // Start listening to isAlive requests
-    std::thread(&Node::listenForIsAlive, this, std::ref(context)).detach();
+    std::thread(&Node::listenForIsAlive, this, std::ref(context), std::ref(worker), std::ref(freeze)).detach();
 
     zmq::pollitem_t items[] = {
         { *worker, 0, ZMQ_POLLIN, 0 }
@@ -107,8 +108,6 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
                 dealWithPut(data, identity, worker, replicaPorts);
             } else if (request == "GET") {
                 dealWithGet(data, identity, worker, replicaPorts);
-            } else if (request == "isAlive") {
-                handleIsAliveRequest(identity, worker);
             } else {
                 sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
             }
@@ -116,32 +115,23 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     }
 }
 
-void Node::listenForIsAlive(zmq::context_t &context) {
+void Node::listenForIsAlive(zmq::context_t &context, const std::unique_ptr<zmq::socket_t> &worker, bool freeze) {
+
     zmq::socket_t subscriber(context, ZMQ_SUB);
     subscriber.connect("tcp://localhost:5561");
     subscriber.setsockopt(ZMQ_SUBSCRIBE, "", 0);  // Subscribe to all messages
-
+    std::string workerId = id;
 
     while (true) {
-        std::string brokerId = s_recv(subscriber);
-        std::string message = s_recv(subscriber);
-
-        if (message == "isAlive") {
-            //std::cout << id << " received isAlive request from broker " << brokerId << std::endl;
-
-            zmq::socket_t reply(context, ZMQ_DEALER);
-            reply.setsockopt(ZMQ_IDENTITY, id.c_str(), id.size());
-            reply.connect("tcp://localhost:5560");
-
-            s_sendmore(reply, brokerId);
-            s_send(reply, std::string("isAlive"));
+        if (freeze) {
+            std::this_thread::sleep_for(std::chrono::seconds(40));
+            std::cout << "Node " << id <<" came back to life" << std::endl;
+            freeze = false;
         }
-        else if (message == "cartUpdate") {
-            // Update the cart
-            Utils::receiveEmptyFrame(subscriber);
-            std::string cartData = s_recv(subscriber);
-            ShoppingCart cart = Utils::parseCart(cartData);
-            databaseHandler.save(cart);
+        std::string message = s_recv(subscriber);
+        if (message == "IS_ALIVE") {
+            s_send(*worker, std::string("IS_ALIVE"));
+
         }
     }
 }
@@ -196,7 +186,6 @@ void Node::listenForReplication(zmq::context_t& context, const std::string& port
 void Node::handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const
 {
     // Respond with an "isAlive" message to let the broker know the node is still alive
-    //std::cout << id << " responding to isAlive request from broker." << std::endl;
     s_sendmore(*worker, brokerAddr);
     s_sendmore(*worker, std::string(""));
     s_send(*worker, std::string("isAlive"));
@@ -209,21 +198,18 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, c
 
     ShoppingCart cart = databaseHandler.load(newCartId);
 
-    std::cout << "Cart id: " << cart.getId() << std::endl;
 
     if (cart.getId() == "nonexistent"){
         databaseHandler.save(newCart);
         s_sendmore(*worker, clientAddr);
         s_sendmore(*worker, std::string(""));
         s_send(*worker, std::string("Cart added successfully"));
-        std::cout << "Cart added successfully" << std::endl;
     } else {
         cart.merge(newCart.getItems());
         databaseHandler.save(cart);
         s_sendmore(*worker, clientAddr);
         s_sendmore(*worker, std::string(""));
         s_send(*worker, std::string("Cart updated successfully"));
-        std::cout << "Cart updated successfully" << std::endl;
     }
     std::thread([this, newCartStr = newCart.toString(), ports = std::move(ports)]() mutable { this->sendReplication(newCartStr, ports);} ).detach();
 }
@@ -231,7 +217,6 @@ void Node::dealWithPut(const std::string& data, const std::string& clientAddr, c
 void Node::sendReplication(const std::string &cart, const std::vector<std::string>& ports) {
     for (const auto& port : ports) {
         try {
-            std::cout << "Replicating cart to port " << port << std::endl;
             // Create a socket to connect to the node
             zmq::socket_t socket(context, ZMQ_DEALER);
             socket.setsockopt(ZMQ_RCVTIMEO, 3000); // Timeout of 3 seconds
@@ -243,7 +228,6 @@ void Node::sendReplication(const std::string &cart, const std::vector<std::strin
             s_send(socket, cart);
 
             std::string reply = s_recv(socket);
-            std::cout << "Received from " << port << ": " << reply << std::endl;
 
             socket.close();
         } catch (const zmq::error_t& e) {
@@ -266,7 +250,6 @@ void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr,
                 std::string endpoint = "tcp://localhost:" + port;
 
                 socket.connect(endpoint);
-                std::cout << "Connected to " << endpoint << std::endl;
 
                 s_sendmore (socket, std::string("GET_REPLICATION"));
                 s_sendmore(socket, std::string(""));
@@ -294,11 +277,11 @@ void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr,
             t.join();
         }
     }
-    databaseHandler.save(cart); // Other replica can have a newer version of the cart, so save it to the current node too
     if (cart.getId() == "nonexistent") {
         sendErrorMessage("Cart " + cart.getId() + " not found", clientAddr, worker);
     }
     else{
+        databaseHandler.save(cart); // Other replica can have a newer version of the cart, so save it to the current node too
         s_sendmore(*worker, clientAddr);  // Client identity
         s_sendmore(*worker, std::string(""));       // Empty frame
         s_send(*worker, cart.toString()); // The cart

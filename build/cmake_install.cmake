@@ -1,4 +1,4 @@
-# Install script for directory: /home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11
+# Install script for directory: /mnt/c/Users/Bernardo/OneDrive - Universidade do Porto/Ensino_superior/4ano_1semestre/SDLE/project
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -50,5 +50,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/pedrovidal/Universidade/mestrado/24_25_Ano1/SDLE/g11/build/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/mnt/c/Users/Bernardo/OneDrive - Universidade do Porto/Ensino_superior/4ano_1semestre/SDLE/project/build/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
