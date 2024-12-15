@@ -18,7 +18,7 @@ public:
     ~Broker(); // Destructor to clean up resources
     [[noreturn]] void start();
     void register_worker(const std::string& worker_identity);
-    std::string choose_worker(const std::string& cartId);
+    std::vector<std::string> choose_worker_and_replicas(const std::string& cartId);
 
     void handle_isAlive();
     void check_alive_nodes();  // Periodic check for node status
@@ -27,6 +27,7 @@ public:
     void remove_node(const std::string& node_identity);
 
 private:
+    static int port;
     std::unordered_map<std::string, Node*> nodes; // Changed key to std::string for consistency
     unsigned long long sizeNode = 0; // the range that each id covers
     std::vector<std::string> workerQueue;
@@ -39,6 +40,7 @@ private:
     zmq::socket_t xpubSocket;    // PUB socket for sending isAlive requests
     zmq::socket_t xsubSocket;    // SUB socket for receiving isAlive messages
 
+    std::unordered_map<std::string, std::string> workerPorts;
     std::unordered_map<std::string, std::chrono::steady_clock::time_point> last_alive_times;
 };
 

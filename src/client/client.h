@@ -9,7 +9,7 @@
 #include <utility>
 
 #define REQUEST_RETRIES 4
-#define REQUEST_TIMEOUT 2500
+#define REQUEST_TIMEOUT 3500
 
 class Client {
 public:
