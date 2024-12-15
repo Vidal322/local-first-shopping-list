@@ -18,7 +18,8 @@ int Menu::showMenu(Client& client) {
         cout << "5. Save cart to server\n";
         cout << "6. Create a new cart\n";
         cout << "7. List items in the current cart\n";
-        cout << "8. Exit\n";
+        cout << "8. Login\n";
+        cout << "9. Exit\n";
         cout << "--------------------------------------------\n";
         cout << "Choose an option: ";
         cin >> option;
@@ -76,7 +77,13 @@ int Menu::showMenu(Client& client) {
                 client.getCurrentCart().printItems();
                 break;
             }
-            case 8:
+            case 8: {
+                cout << "\nEnter client ID: ";
+                cin >> id;
+                client.setID(id);
+                break;
+            }
+            case 9:
                 return 0;
             default:
                 cout << "\nInvalid option. Please try again.\n";

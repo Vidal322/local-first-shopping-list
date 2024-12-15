@@ -15,6 +15,7 @@ public:
     void save(const ShoppingCart& cart) const;
     ShoppingCart load(const std::string& id) const;
     DatabaseHandler& operator=(DatabaseHandler&& other) noexcept;
+    void setUrl(const std::string& url);
 private:
     std::string url; // URL of the database
     std::mutex fileMutex; // Mutex to lock the file when writing to it
