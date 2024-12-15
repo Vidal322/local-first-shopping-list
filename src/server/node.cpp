@@ -68,7 +68,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     return nullptr;
 }
 
-[[noreturn]] void Node::start() {
+[[noreturn]] void Node::start(bool freeze) {
     auto worker = connect(context);
     if (worker == nullptr) {
         std::cerr << "Failed to connect to broker" << std::endl;
@@ -76,7 +76,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     }
 
     // Start listening to isAlive requests
-    std::thread(&Node::listenForIsAlive, this, std::ref(context), std::ref(worker)).detach();
+    std::thread(&Node::listenForIsAlive, this, std::ref(context), std::ref(worker), std::ref(freeze)).detach();
 
     zmq::pollitem_t items[] = {
         { *worker, 0, ZMQ_POLLIN, 0 }
@@ -115,7 +115,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
     }
 }
 
-void Node::listenForIsAlive(zmq::context_t &context, const std::unique_ptr<zmq::socket_t> &worker) {
+void Node::listenForIsAlive(zmq::context_t &context, const std::unique_ptr<zmq::socket_t> &worker, bool freeze) {
 
     zmq::socket_t subscriber(context, ZMQ_SUB);
     subscriber.connect("tcp://localhost:5561");
@@ -123,18 +123,16 @@ void Node::listenForIsAlive(zmq::context_t &context, const std::unique_ptr<zmq::
     std::string workerId = id;
 
     while (true) {
+        if (freeze) {
+            std::this_thread::sleep_for(std::chrono::seconds(40));
+            std::cout << "Node " << id <<" came back to life" << std::endl;
+            freeze = false;
+        }
         std::string message = s_recv(subscriber);
+        if (message == "IS_ALIVE") {
+            s_send(*worker, std::string("IS_ALIVE"));
 
-            if (message == "IS_ALIVE") {
-                s_send(*worker, std::string("IS_ALIVE"));
-
-            } else if (message == "cartUpdate") {
-                // Update the cart
-                Utils::receiveEmptyFrame(subscriber);
-                std::string cartData = s_recv(subscriber);
-                ShoppingCart cart = Utils::parseCart(cartData);
-                databaseHandler.save(cart);
-            }
+        }
     }
 }
 

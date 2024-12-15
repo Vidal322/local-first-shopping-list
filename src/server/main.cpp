@@ -15,18 +15,26 @@ int main(int argc, char* argv[]) {
     std::vector<std::thread> workerThreads;
     std::vector <Node*> nodeList;
     int nodeNum = NODE_NUM; // default case
+    int toBreak = -1;
     if (argc > 1) {
         nodeNum = atoi(argv[1]);
     }
+    if (argc > 2) {
+        toBreak = atoi(argv[2]);
+    }
     cout << "Node number: " << nodeNum << endl;
     for (int i = 0; i < nodeNum; i++) {
+        bool freeze = false;
         sleep(0.5);
-        workerThreads.emplace_back([]() {
+        if (toBreak == i) {
+            freeze = true;
+        }
+        workerThreads.emplace_back([freeze]() {
             Node* node = new Node(rand() % 1000000000);
-            node->start();
+            node->start(freeze);
         });
     }
-    sleep(5);
+    sleep(4);
     while (true) {
         std::string command;
         std::cout << "Enter 'add' to add new(s) worker(s)" << std::endl;
@@ -35,6 +43,10 @@ int main(int argc, char* argv[]) {
             std::cout << "Enter the number of workers to add: ";
             int numWorkers;
             std::cin >> numWorkers;
+            if (numWorkers > nodeList.size()) {
+                std::cerr << "Cannot add more workers than the number of nodes, it would break the system" << std::endl;
+                continue;
+            }
             for (int i = 0; i < numWorkers; i++) {
                 sleep(0.5);
                 workerThreads.emplace_back([]() {
@@ -42,6 +54,7 @@ int main(int argc, char* argv[]) {
                     node->start();
                 });
             }
+            sleep(20);
         }
     }
 

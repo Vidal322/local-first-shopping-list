@@ -15,8 +15,8 @@ public:
     void addShoppingCart(ShoppingCart& cart);
     std::string readQueue();
     void writeQueue(const std::string& message);
-    [[noreturn]] void start();
-    void listenForIsAlive(zmq::context_t& context, const std::unique_ptr<zmq::socket_t>& worker);
+    [[noreturn]] void start(bool freeze = false);
+    void listenForIsAlive(zmq::context_t& context, const std::unique_ptr<zmq::socket_t>& worker, bool freeze);
     void listenForReplication(zmq::context_t& context, const std::string& port) const;
     void handleIsAliveRequest(const std::string& brokerAddr, const std::unique_ptr<zmq::socket_t>& worker) const;
 private:
