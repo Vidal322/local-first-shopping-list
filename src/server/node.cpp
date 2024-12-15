@@ -88,6 +88,7 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             // Process messages from the broker
             Utils::receiveEmptyFrame(*worker);
             std::string identity = s_recv(*worker);  // Client identity
+            std::cout << "identity: " << identity << std::endl;
             Utils::receiveEmptyFrame(*worker);       // Empty frame
             std::string request = s_recv(*worker);   // Actual request
             Utils::receiveEmptyFrame(*worker);  // Empty frame
@@ -106,10 +107,8 @@ std::unique_ptr<zmq::socket_t> Node::connect(zmq::context_t &context) const {
             if (request == "PUT") {
                 dealWithPut(data, identity, worker, replicaPorts);
             } else if (request == "GET") {
+                std::cout << "Received GET request" << std::endl;
                 dealWithGet(data, identity, worker, replicaPorts);
-            } else if (request == "isAlive") {
-                std::cout << id << " received isAlive request from broker." << std::endl;
-                handleIsAliveRequest(identity, worker);
             } else {
                 sendErrorMessage("Request operation not recognized, message sent: " + request, identity, std::move(worker));
             }
@@ -125,23 +124,19 @@ void Node::listenForIsAlive(zmq::context_t &context, const std::unique_ptr<zmq::
     std::string workerId = id;
 
     while (true) {
-        std::string brokerId = s_recv(subscriber);
         std::string message = s_recv(subscriber);
 
-        if (message == "isAlive") {
-            //std::cout << workerId << " received isAlive request from broker " << brokerId << std::endl;
+            if (message == "IS_ALIVE") {
+                //std::cout << workerId << " received isAlive request from broker " << brokerId << std::endl;
+                s_send(*worker, std::string("IS_ALIVE"));
 
-            s_send(*worker, std::string("isAlive"));
-
-            //handleIsAliveRequest(brokerId, worker);
-        }
-        else if (message == "cartUpdate") {
-            // Update the cart
-            Utils::receiveEmptyFrame(subscriber);
-            std::string cartData = s_recv(subscriber);
-            ShoppingCart cart = Utils::parseCart(cartData);
-            databaseHandler.save(cart);
-        }
+            } else if (message == "cartUpdate") {
+                // Update the cart
+                Utils::receiveEmptyFrame(subscriber);
+                std::string cartData = s_recv(subscriber);
+                ShoppingCart cart = Utils::parseCart(cartData);
+                databaseHandler.save(cart);
+            }
     }
 }
 
