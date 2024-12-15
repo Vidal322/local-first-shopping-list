@@ -67,7 +67,11 @@ To run the project, open 3 windows in the console, and go to the build folder, t
 
 In the client window, you will see a friendly UI so that you can update your cart to the server, add items, remove items, obtain other carts, etc.
 
-Also, you can add more workers by doing again, on a separate window:
+Also, you can add more workers by writing on the window of the server:
 ```bash
-./server {number of nodes/workers you want}
+add
+   ```
+and then write the number of nodes you want
+```bash
+{number of nodes}
    ```
