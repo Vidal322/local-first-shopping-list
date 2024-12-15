@@ -15,7 +15,6 @@
 class Broker {
 public:
     Broker();
-    ~Broker(); // Destructor to clean up resources
     [[noreturn]] void start();
     void register_worker(const std::string& worker_identity);
     std::vector<std::string> choose_worker_and_replicas(const std::string& cartId);
@@ -36,7 +35,7 @@ private:
 
     std::vector<std::string> workerQueue;
     std::unordered_map<std::string, std::string> workerPorts;
-    std::unordered_map<std::string, std::chrono::steady_clock::time_point> last_alive_times;
+    std::unordered_map<std::string, std::chrono::seconds> last_alive_times;
 
     int aliveNodes;
     int getNextAliveNode(int workerIndex);

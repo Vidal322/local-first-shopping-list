@@ -300,11 +300,11 @@ void Node::dealWithGet(const std::string &cartId, const std::string &clientAddr,
             t.join();
         }
     }
-    databaseHandler.save(cart); // Other replica can have a newer version of the cart, so save it to the current node too
     if (cart.getId() == "nonexistent") {
         sendErrorMessage("Cart " + cart.getId() + " not found", clientAddr, worker);
     }
     else{
+        databaseHandler.save(cart); // Other replica can have a newer version of the cart, so save it to the current node too
         s_sendmore(*worker, clientAddr);  // Client identity
         s_sendmore(*worker, std::string(""));       // Empty frame
         s_send(*worker, cart.toString()); // The cart

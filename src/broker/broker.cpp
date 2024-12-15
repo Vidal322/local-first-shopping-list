@@ -30,13 +30,6 @@ Broker::Broker()
     }
 }
 
-Broker::~Broker() {
-    // Clean up dynamically allocated Node objects
-    for (auto& pair : nodes) {
-        delete pair.second;
-    }
-}
-
 [[noreturn]] void Broker::start()
 {
     zmq::pollitem_t items[] = {
@@ -83,6 +76,7 @@ Broker::~Broker() {
                 }
 
                 // Forward the request to the chosen worker
+                std::cout << "Forwarding request to worker: " << worker_identity[0] << std::endl;
                 s_sendmore(backend, worker_identity[0]);
                 s_sendmore(backend, std::string("")); // Empty delimiter
                 s_sendmore(backend, client_identity);  // Include client identity for routing back
@@ -121,10 +115,11 @@ Broker::~Broker() {
                     register_worker(workerAddress);
                     std::cout << "Worker " << workerAddress << " registered with port " << portReceived << std::endl;
                     workerPorts.insert(std::make_pair(workerAddress, portReceived));
+                    last_alive_times[workerAddress] = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
                 }
                 else if(clientAddress == "IS_ALIVE") {
                     std::cout << "Received isAlive from node: " << workerAddress << std::endl;
-                    last_alive_times[workerAddress] = std::chrono::steady_clock::now();
+                    last_alive_times[workerAddress] = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
                 }
                 else {
                     Utils::receiveEmptyFrame(backend);
@@ -172,13 +167,12 @@ std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& c
     if (hash >= MAX_ID) {
         throw std::out_of_range("Hash value exceeds maximum allowed ID.");
     }
-    std::cout << "Hash: " << hash << std::endl;
     // Determine the worker index based on consistent hashing
 
     size_t workerIndex = (hash * workerQueue.size()) / MAX_ID;
     workerIndex = workerIndex % workerQueue.size(); // Ensure it wraps around
 
-    int numReplicas = aliveNodes / 2 + 1; // TODO Change the workerQueue.size() to the number of nodes that still are alive
+    int numReplicas = aliveNodes / 2 + 1;
     std::vector<std::string> toReturn = {};
 
     workerIndex = getNextAliveNode(workerIndex); //gets the first node that is alive including the worker
@@ -205,7 +199,7 @@ void Broker::handle_isAlive() { //NOT WORKING
 
         if (message == "IS_ALIVE") {
             std::cout << "Received isAlive from node: " << node_identity << std::endl;
-            last_alive_times[node_identity] = std::chrono::steady_clock::now();
+            last_alive_times[node_identity] = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
         }
         else if (message == "updateCart") {
             Utils::receiveEmptyFrame(xsubSocket);
@@ -236,7 +230,7 @@ void Broker::check_alive_nodes() {
             auto last_alive_time = it->second;
 
             // If more than 20 seconds have passed since the last "isAlive" message, consider the node dead
-            auto now = std::chrono::steady_clock::now();
+            auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
             if (now - last_alive_time > std::chrono::seconds(20)) {
                 std::cout << "Node " << node_identity << " is considered dead (no isAlive received in 20 seconds)" << std::endl;
                 // Remove the node from the ring
@@ -271,19 +265,20 @@ void Broker::send_isAlive_request() {
 }
 
 int Broker::getNextAliveNode(int workerIndex) {
-    std::lock_guard<std::mutex> lock(workerQueueMutex);
-    auto begin = std::chrono::steady_clock::now();
+    auto begin = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 
     while (true) { // Loop until we find an alive node
+        auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+        auto duration = now - begin;
 
-        auto now = std::chrono::steady_clock::now(); // Check the time elapsed
-        if (now - begin > std::chrono::seconds(20)) {
+        if (duration > std::chrono::seconds(20).count()) { // If 20 seconds have passed, throw an exception
             throw std::runtime_error("No alive nodes found");
         }
 
-        if (last_alive_times[workerQueue[workerIndex]] > now - std::chrono::seconds(20)) { // Check if the node gave a sign of life in the last 20 seconds
+        // Check if the node gave a sign of life in the last 20 seconds
+        if (last_alive_times[workerQueue[workerIndex]].count() + std::chrono::seconds(20).count() > now) {
             return workerIndex;
         }
-        workerIndex = (workerIndex + 1) % workerQueue.size(); // Wrap around the workerQueue
+        workerIndex = (workerIndex + 1) % workerQueue.size(); // Avança para o próximo nó na fila
     }
 }

@@ -19,7 +19,7 @@ int main(int argc, char* argv[]) {
     // Start worker nodes
     std::vector<std::thread> workerThreads;
     std::vector <Node*> nodeList;
-    int nodeNum = NODE_NUM;
+    int nodeNum = NODE_NUM; // default case
     if (argc > 1) {
         nodeNum = atoi(argv[1]);
     }
