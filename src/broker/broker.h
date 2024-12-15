@@ -23,16 +23,10 @@ public:
     void handle_isAlive();
     void check_alive_nodes();  // Periodic check for node status
     void send_isAlive_request(const std::string& node_identity);
-    void replicateCart(const std::string& cart, const std::string& node_identity);
     void remove_node(const std::string& node_identity);
 
 private:
     static int port;
-    std::unordered_map<std::string, Node*> nodes; // Changed key to std::string for consistency
-    unsigned long long sizeNode = 0; // the range that each id covers
-    std::vector<std::string> workerQueue;
-    std::mutex workerQueueMutex; // to use with the workerQueue, to lock it when adding or removing workers
-    size_t currentWorkerIndex = 0;
 
     zmq::context_t context;       // Shared ZeroMQ context
     zmq::socket_t frontend;      // ROUTER socket facing clients
@@ -40,8 +34,13 @@ private:
     zmq::socket_t xpubSocket;    // PUB socket for sending isAlive requests
     zmq::socket_t xsubSocket;    // SUB socket for receiving isAlive messages
 
+    std::vector<std::string> workerQueue;
     std::unordered_map<std::string, std::string> workerPorts;
     std::unordered_map<std::string, std::chrono::steady_clock::time_point> last_alive_times;
+
+    std::mutex workerQueueMutex; // to use with the workerQueue, to lock it when adding or removing workers
+    std::mutex workerPortsMutex; // to use with the workerPorts, to lock it when adding or removing workers
+    std::mutex lastAliveTimesMutex; // to use with the last_alive_times, to lock it when adding or removing workers
 };
 
 #endif // BROKER_H

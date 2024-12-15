@@ -185,6 +185,18 @@ void Node::listenForReplication(zmq::context_t& context, const std::string& port
                 s_sendmore(*listener, workerId);
                 s_send(*listener, std::string("CART_SAVE_SUCCESS"));
             }
+            else if (message == "REASSIGN_NODE") {
+                // Reassign the node to a new port
+                Utils::receiveEmptyFrame(*listener);
+                std::string newPort = s_recv(*listener);
+                listener->unbind("tcp://*:" + port);
+                listener->bind("tcp://*:" + newPort);
+                std::cout << "Node reassigned to port " << newPort << std::endl;
+                s_sendmore (*listener, workerId);
+                s_sendmore(*listener, id);
+                s_sendmore(*listener, std::string(""));
+                s_send(*listener, port);
+            }
             else {
                 std::cerr << "Received unknown message from node " << workerId << ": " << message << std::endl;
             }
