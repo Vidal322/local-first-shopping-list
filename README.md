@@ -11,33 +11,10 @@
 
 ---
 
-## **Project Requirements**
+## **How to run the project**
 
-### **Crow 1.2.0**
 
-To set up **Crow 1.2.0**, follow these steps:
-
-1. Download **Crow 1.2.0** from the official [Crow GitHub releases page](https://github.com/CrowCpp/Crow/releases/tag/v1.2.0).
-
-2. Extract the downloaded ZIP file.
-
-3. Copy the necessary directories to system paths:
-
-```bash
-   sudo cp -r include /usr/local/include
-   sudo cp -r lib /usr/local/lib
-
-```
-
-### **Install ASIO (Dependency)**
-
-Install the required `asio` library using the following command:
-
-```bash
-sudo apt-get install libasio-dev
-
-```
-## **ZeroMQ Configuration**
+### **ZeroMQ Configuration**
 
 To configure ZeroMQ for the project, follow these steps:
 
@@ -55,3 +32,46 @@ To configure ZeroMQ for the project, follow these steps:
 
 In your CMakeLists.txt file, ensure the path to the libzmq.so library is correct.
 set(ZeroMQ_LIBRARY /path/to/libzmq.so)
+
+### **Building the project**
+
+To build the project, navigate to the src code, and create a build dir, if it does not exist
+```bash
+cd src
+mkdir -p build
+cd build
+   ```
+
+Then, build the project by doing
+```bash
+cmake ..
+make
+   ```
+
+### **Running the project**
+
+To run the project, open 3 windows in the console, and go to the build folder, than run the following
+
+- 1st window: 
+```bash 
+./broker
+   ```
+- 2nd window:  
+```bash
+./server {number of nodes/workers you want}
+   ```
+- 3rd window: 
+```bash
+./client
+   ```
+
+In the client window, you will see a friendly UI so that you can update your cart to the server, add items, remove items, obtain other carts, etc.
+
+Also, you can add more workers by writing on the window of the server:
+```bash
+add
+   ```
+and then write the number of nodes you want
+```bash
+{number of nodes}
+   ```
