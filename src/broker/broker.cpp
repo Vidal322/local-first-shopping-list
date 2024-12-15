@@ -10,8 +10,8 @@ Broker::Broker()
     : context(1),                      // Initialize ZeroMQ context with 1 I/O thread
       frontend(context, ZMQ_ROUTER),   // Initialize ROUTER socket for frontend
       backend(context, ZMQ_ROUTER),    // Initialize ROUTER socket for backend
-      xpubSocket(context, ZMQ_PUB),    // Initialize PUB socket
-      xsubSocket(context, ZMQ_SUB)     // Initialize SUB socket
+      xpubSocket(context, ZMQ_PUB)     // Initialize PUB socket
+      //xsubSocket(context, ZMQ_SUB)     // Initialize SUB socket NOT WORKING
 {
     try {
         // Bind frontend and backend sockets
@@ -20,7 +20,7 @@ Broker::Broker()
 
         // Bind PUB and SUB sockets for isAlive messages
         xpubSocket.bind("tcp://*:5561");
-        xsubSocket.bind("tcp://*:5562");
+        //xsubSocket.bind("tcp://*:5562"); // NOT WORKING
 
         std::cout << "Broker initialized and sockets bound successfully." << std::endl;
     }
@@ -42,7 +42,7 @@ Broker::~Broker() {
     zmq::pollitem_t items[] = {
         { static_cast<void*>(frontend), 0, ZMQ_POLLIN, 0 },
         { static_cast<void*>(backend), 0, ZMQ_POLLIN, 0 },
-        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 } // Add xSubSocket to poll items
+        { static_cast<void*>(xsubSocket), 0, ZMQ_POLLIN, 0 } // Add xSubSocket to poll items NOT WORKING
     };
 
     // Start the thread to check alive nodes
@@ -122,6 +122,10 @@ Broker::~Broker() {
                     std::cout << "Worker " << workerAddress << " registered with port " << portReceived << std::endl;
                     workerPorts.insert(std::make_pair(workerAddress, portReceived));
                 }
+                else if(clientAddress == "IS_ALIVE") {
+                    std::cout << "Received isAlive from node: " << workerAddress << std::endl;
+                    last_alive_times[workerAddress] = std::chrono::steady_clock::now();
+                }
                 else {
                     Utils::receiveEmptyFrame(backend);
                     std::string reply = s_recv(backend);
@@ -132,11 +136,11 @@ Broker::~Broker() {
                 }
             }
 
-            // Handle messages from nodes (isAlive check && replication)
-            if (items[2].revents & ZMQ_POLLIN) {
-                std::cout << "Received something for xSubSocket" << std::endl;
-                handle_isAlive();
-            }
+            // Handle messages from nodes (isAlive check && replication) NOT WORKING
+            //if (items[2].revents & ZMQ_POLLIN) {
+            //    std::cout << "Received something for xSubSocket" << std::endl;
+            //    handle_isAlive();
+            //}
         }
         catch (const zmq::error_t& e) {
             std::cerr << "ZeroMQ error in poll loop: " << e.what() << std::endl;
@@ -174,9 +178,15 @@ std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& c
     size_t workerIndex = (hash * workerQueue.size()) / MAX_ID;
     workerIndex = workerIndex % workerQueue.size(); // Ensure it wraps around
 
-    int numReplicas = workerQueue.size() / 2 + 1; // TODO Change the workerQueue.size() to the number of nodes that still are alive
+    int numReplicas = aliveNodes / 2 + 1; // TODO Change the workerQueue.size() to the number of nodes that still are alive
     std::vector<std::string> toReturn = {};
+
+    workerIndex = getNextAliveNode(workerIndex); //gets the first node that is alive including the worker
+
+    std::cout << "Worker index: " << workerIndex << std::endl;
+
     toReturn.push_back(workerQueue[workerIndex]);
+
     while (numReplicas) { //TODO same here, need to check if the node is alive
         workerIndex = (workerIndex + 1);
         if (workerIndex == workerQueue.size()) {
@@ -188,12 +198,12 @@ std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& c
     return toReturn;
 }
 
-void Broker::handle_isAlive() {
+void Broker::handle_isAlive() { //NOT WORKING
     try {
         std::string node_identity = s_recv(xsubSocket);
         std::string message = s_recv(xsubSocket);
 
-        if (message == "isAlive") {
+        if (message == "IS_ALIVE") {
             std::cout << "Received isAlive from node: " << node_identity << std::endl;
             last_alive_times[node_identity] = std::chrono::steady_clock::now();
         }
@@ -219,41 +229,61 @@ void Broker::check_alive_nodes() {
         std::this_thread::sleep_for(std::chrono::seconds(10));  // Check every 10 seconds
 
         std::lock_guard<std::mutex> lock(workerQueueMutex);
-        auto now = std::chrono::steady_clock::now();
+        aliveNodes = 0;
 
         for (auto it = last_alive_times.begin(); it != last_alive_times.end(); ) {
             const std::string& node_identity = it->first;
             auto last_alive_time = it->second;
 
             // If more than 20 seconds have passed since the last "isAlive" message, consider the node dead
+            auto now = std::chrono::steady_clock::now();
             if (now - last_alive_time > std::chrono::seconds(20)) {
                 std::cout << "Node " << node_identity << " is considered dead (no isAlive received in 20 seconds)" << std::endl;
                 // Remove the node from the ring
-                remove_node(node_identity);
-                it = last_alive_times.erase(it); // Remove from last_alive_times
+                //remove_node(node_identity);
+                //it = last_alive_times.erase(it); // Remove from last_alive_times
             }
             else {
-                ++it;
+                ++aliveNodes;
             }
+            ++it;
         }
 
+        std::cout << aliveNodes << " nodes are alive." << std::endl;
+
         // Send "isAlive" request to all remaining nodes
-        for (const auto& node_identity : workerQueue) { // Iterate over workerQueue for active nodes
-            send_isAlive_request(node_identity);
-        }
+        send_isAlive_request();
     }
 }
 
 
-void Broker::send_isAlive_request(const std::string& node_identity) {
+void Broker::send_isAlive_request() {
     try {
         // Send the node identity as a topic/message pair
         // Typically, PUB/SUB uses topics; here we use node_identity as a topic
-        s_sendmore(xpubSocket, node_identity);  // Topic
-        s_send(xpubSocket, std::string("isAlive"));     // Message
+        //s_sendmore(xpubSocket, node_identity);  // Topic
+        s_send(xpubSocket, std::string("IS_ALIVE"));     // Message
         //std::cout << "Sent isAlive request to node: " << node_identity << std::endl;
     }
     catch (const zmq::error_t& e) {
         std::cerr << "ZeroMQ error in send_isAlive_request: " << e.what() << std::endl;
+    }
+}
+
+int Broker::getNextAliveNode(int workerIndex) {
+    std::lock_guard<std::mutex> lock(workerQueueMutex);
+    auto begin = std::chrono::steady_clock::now();
+
+    while (true) { // Loop until we find an alive node
+
+        auto now = std::chrono::steady_clock::now(); // Check the time elapsed
+        if (now - begin > std::chrono::seconds(20)) {
+            throw std::runtime_error("No alive nodes found");
+        }
+
+        if (last_alive_times[workerQueue[workerIndex]] > now - std::chrono::seconds(20)) { // Check if the node gave a sign of life in the last 20 seconds
+            return workerIndex;
+        }
+        workerIndex = (workerIndex + 1) % workerQueue.size(); // Wrap around the workerQueue
     }
 }

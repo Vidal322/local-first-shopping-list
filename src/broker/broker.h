@@ -22,7 +22,7 @@ public:
 
     void handle_isAlive();
     void check_alive_nodes();  // Periodic check for node status
-    void send_isAlive_request(const std::string& node_identity);
+    void send_isAlive_request();
     void remove_node(const std::string& node_identity);
 
 private:
@@ -37,6 +37,9 @@ private:
     std::vector<std::string> workerQueue;
     std::unordered_map<std::string, std::string> workerPorts;
     std::unordered_map<std::string, std::chrono::steady_clock::time_point> last_alive_times;
+
+    int aliveNodes;
+    int getNextAliveNode(int workerIndex);
 
     std::mutex workerQueueMutex; // to use with the workerQueue, to lock it when adding or removing workers
     std::mutex workerPortsMutex; // to use with the workerPorts, to lock it when adding or removing workers
