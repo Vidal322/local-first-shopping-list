@@ -52,7 +52,7 @@ make
 
 To run the project, open 3 windows in the console, and go to the build folder, than run the following
 
-- 1st window: 
+- 1st window: ´
 ```bash 
 ./broker
    ```
