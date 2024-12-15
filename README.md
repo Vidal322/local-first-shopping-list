@@ -75,7 +75,7 @@ and then write the number of nodes you want
 ```bash
 {number of nodes}
    ```
-## **Simulating a broken connection**
+### **Simulating a broken connection**
 
 If you want to simulate a broken connection, in the second window, instead of writing 
 ```bash
