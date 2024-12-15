@@ -10,6 +10,7 @@
 class Node {
 public:
     explicit Node(int id);
+
     std::string getId() const;
     void addShoppingCart(ShoppingCart& cart);
     std::string readQueue();

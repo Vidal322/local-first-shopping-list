@@ -10,7 +10,7 @@
 #include <string>
 #include "../server/node.h"
 
-#define MAX_ID 18446744073709551615ULL // 2^64 - 1
+#define MAX_ID 18446744073709551615 // 2^64 - 1
 
 class Broker {
 public:
@@ -41,6 +41,7 @@ private:
     std::mutex workerQueueMutex; // to use with the workerQueue, to lock it when adding or removing workers
     std::mutex workerPortsMutex; // to use with the workerPorts, to lock it when adding or removing workers
     std::mutex lastAliveTimesMutex; // to use with the last_alive_times, to lock it when adding or removing workers
+    std::mutex aliveNodesMutex; // to use with the aliveNodes, to lock it when adding or removing workers
 };
 
 #endif // BROKER_H

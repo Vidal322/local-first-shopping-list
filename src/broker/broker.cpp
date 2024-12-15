@@ -51,7 +51,6 @@ Broker::Broker()
                 std::string client_identity = s_recv(frontend);
                 Utils::receiveEmptyFrame(frontend);
                 std::string request = s_recv(frontend);
-                std::cout << "Request: " << request << std::endl;
                 Utils::receiveEmptyFrame(frontend);
                 std::string cartId = s_recv(frontend);
                 std::vector<std::string> worker_identity; // this vector will contain first the worker and then the ports that this worker should replicate to
@@ -76,7 +75,6 @@ Broker::Broker()
                 }
 
                 // Forward the request to the chosen worker
-                std::cout << "Forwarding request to worker: " << worker_identity[0] << std::endl;
                 s_sendmore(backend, worker_identity[0]);
                 s_sendmore(backend, std::string("")); // Empty delimiter
                 s_sendmore(backend, client_identity);  // Include client identity for routing back
@@ -114,8 +112,13 @@ Broker::Broker()
                     s_send(backend, std::string("RECEIVED_PORT"));
                     register_worker(workerAddress);
                     std::cout << "Worker " << workerAddress << " registered with port " << portReceived << std::endl;
-                    workerPorts.insert(std::make_pair(workerAddress, portReceived));
-                    last_alive_times[workerAddress] = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
+                    {
+                        std::lock_guard lock1(workerPortsMutex);
+                        std::lock_guard lock2(lastAliveTimesMutex);
+
+                        workerPorts.insert(std::make_pair(workerAddress, portReceived));
+                        last_alive_times[workerAddress] = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
+                    }
                 }
                 else if(clientAddress == "IS_ALIVE") {
                     std::cout << "Received isAlive from node: " << workerAddress << std::endl;
@@ -168,21 +171,24 @@ std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& c
         throw std::out_of_range("Hash value exceeds maximum allowed ID.");
     }
     // Determine the worker index based on consistent hashing
-
-    size_t workerIndex = (hash * workerQueue.size()) / MAX_ID;
-    workerIndex = workerIndex % workerQueue.size(); // Ensure it wraps around
-
-    int numReplicas = aliveNodes / 2 + 1;
+    int workerIndex = 0;
+    int numReplicas = 0;
+    {
+        std::lock_guard lock(aliveNodesMutex);
+        __uint128_t product = static_cast<__uint128_t>(hash) * aliveNodes;
+        workerIndex = product / MAX_ID;
+        std::cout << "Worker index: " << workerIndex << std::endl;
+        numReplicas = aliveNodes / 2 + 1;
+    }
     std::vector<std::string> toReturn = {};
 
     workerIndex = getNextAliveNode(workerIndex); //gets the first node that is alive including the worker
 
-    std::cout << "Worker index: " << workerIndex << std::endl;
 
     toReturn.push_back(workerQueue[workerIndex]);
 
     auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-    while (numReplicas) { //TODO same here, need to check if the node is alive
+    while (numReplicas) {
 
         {
             std::lock_guard lock(lastAliveTimesMutex);
@@ -203,29 +209,30 @@ std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& c
 void Broker::check_alive_nodes() {
     while (true) {
         std::this_thread::sleep_for(std::chrono::seconds(10));  // Check every 10 seconds
+        {
+            std::scoped_lock lock(workerQueueMutex, aliveNodesMutex);
+            aliveNodes = 0;
 
-        std::lock_guard lock(workerQueueMutex);
-        aliveNodes = 0;
+            for (auto it = last_alive_times.begin(); it != last_alive_times.end(); ) {
+                const std::string& node_identity = it->first;
+                auto last_alive_time = it->second;
 
-        for (auto it = last_alive_times.begin(); it != last_alive_times.end(); ) {
-            const std::string& node_identity = it->first;
-            auto last_alive_time = it->second;
-
-            // If more than 20 seconds have passed since the last "isAlive" message, consider the node dead
-            auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
-            if (now - last_alive_time > std::chrono::seconds(20)) {
-                std::cout << "Node " << node_identity << " is considered dead (no isAlive received in 20 seconds)" << std::endl;
-                // Remove the node from the ring
-                //remove_node(node_identity);
-                //it = last_alive_times.erase(it); // Remove from last_alive_times
+                // If more than 20 seconds have passed since the last "isAlive" message, consider the node dead
+                auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
+                if (now - last_alive_time > std::chrono::seconds(20)) {
+                    std::cout << "Node " << node_identity << " is considered dead (no isAlive received in 20 seconds)" << std::endl;
+                    // Remove the node from the ring
+                    //remove_node(node_identity);
+                    //it = last_alive_times.erase(it); // Remove from last_alive_times
+                }
+                else {
+                    ++aliveNodes;
+                }
+                ++it;
             }
-            else {
-                ++aliveNodes;
-            }
-            ++it;
+
+            std::cout << aliveNodes << " nodes are alive." << std::endl;
         }
-
-        std::cout << aliveNodes << " nodes are alive." << std::endl;
 
         // Send "isAlive" request to all remaining nodes
         send_isAlive_request();

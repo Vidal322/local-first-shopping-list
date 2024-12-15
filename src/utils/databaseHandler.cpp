@@ -32,6 +32,7 @@ std::string DatabaseHandler::buildFileContent(const ShoppingCart &cart) const{
 }
 
 void DatabaseHandler::writeToFile(const ShoppingCart &cart, const std::string &fileContent) const {
+    //std::lock_guard lock(fileMutex);
     std::string filename = url + cart.getId() + ".txt";
     std::ofstream file(filename);
 
@@ -58,6 +59,7 @@ ShoppingCart DatabaseHandler::load(const std::string& idCart) const{
     std::string filename = url + idCart + ".txt";
     std::ifstream file;
     { //TODO use locks in here, so that the file is not read by multiple threads at the same time (when everything is done)
+        //std::lock_guard lock(fileMutex);
         file.open(filename);
     }
     if (!file.is_open()) {
