@@ -42,6 +42,9 @@ private:
 
     std::unordered_map<std::string, std::string> workerPorts;
     std::unordered_map<std::string, std::chrono::steady_clock::time_point> last_alive_times;
+
+    int aliveNodes;
+    int getNextAliveNode(int workerIndex);
 };
 
 #endif // BROKER_H
