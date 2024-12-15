@@ -244,13 +244,6 @@ void Broker::check_alive_nodes() {
     }
 }
 
-void Broker::replicateCart(const std::string &cart, const std::string &node_identity) {
-    s_sendmore(xpubSocket, node_identity);
-    s_sendmore(xpubSocket, std::string("cartUpdate"));
-    s_sendmore(xpubSocket, std::string(""));
-    s_send(xpubSocket, cart);
-}
-
 
 void Broker::send_isAlive_request(const std::string& node_identity) {
     try {
@@ -262,39 +255,5 @@ void Broker::send_isAlive_request(const std::string& node_identity) {
     }
     catch (const zmq::error_t& e) {
         std::cerr << "ZeroMQ error in send_isAlive_request: " << e.what() << std::endl;
-    }
-}
-
-void Broker::remove_node(const std::string& node_identity) {
-    std::lock_guard<std::mutex> lock(workerQueueMutex); // Lock to ensure thread safety
-
-    // Remove the node from the worker queue
-    auto it = std::find(workerQueue.begin(), workerQueue.end(), node_identity);
-    if (it != workerQueue.end()) {
-        workerQueue.erase(it);  // Remove the node from the worker queue
-        std::cout << "Node " << node_identity << " removed from the worker queue." << std::endl;
-    } else {
-        std::cout << "Node " << node_identity << " not found in the worker queue." << std::endl;
-    }
-
-    // Remove from last_alive_times (already handled in check_alive_nodes)
-
-    // Remove from nodes map and clean up
-    auto node_it = nodes.find(node_identity);
-    if (node_it != nodes.end()) {
-        delete node_it->second; // Clean up the dynamically allocated Node
-        nodes.erase(node_it);
-        std::cout << "Node " << node_identity << " removed from nodes map." << std::endl;
-    }
-
-    // Recalculate consistent hashing ranges
-    if (!workerQueue.empty()) {
-        sizeNode = MAX_ID / workerQueue.size(); // Redistribute hash ranges
-        std::cout << "Updated consistent hashing range. Each node now handles "
-                  << sizeNode << " hash values." << std::endl;
-    }
-    else {
-        sizeNode = 0;
-        std::cout << "No workers available. Consistent hashing range reset." << std::endl;
     }
 }
