@@ -149,7 +149,7 @@ Broker::Broker()
 }
 
 void Broker::register_worker(const std::string& worker_identity) { // need to use locks to ensure data integrity
-    std::lock_guard<std::mutex> lock(workerQueueMutex);
+    std::lock_guard lock(workerQueueMutex);
     // Remove worker if already registered to avoid duplicates
     workerQueue.erase(std::remove(workerQueue.begin(), workerQueue.end(), worker_identity), workerQueue.end());
     workerQueue.push_back(worker_identity);
@@ -157,7 +157,7 @@ void Broker::register_worker(const std::string& worker_identity) { // need to us
 }
 
 std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& cartId) {
-    std::lock_guard<std::mutex> lock(workerQueueMutex); //TODO this lock maybe is slowing down the system, since this function is called a lot, need to test
+    std::lock_guard lock(workerQueueMutex); //TODO this lock maybe is slowing down the system, since this function is called a lot, need to test
     if (workerQueue.empty()) {
         throw std::runtime_error("No workers available for assignment");
     }
@@ -181,48 +181,30 @@ std::vector<std::string> Broker::choose_worker_and_replicas(const std::string& c
 
     toReturn.push_back(workerQueue[workerIndex]);
 
+    auto now = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
     while (numReplicas) { //TODO same here, need to check if the node is alive
+
+        {
+            std::lock_guard lock(lastAliveTimesMutex);
+            if(last_alive_times[workerQueue[workerIndex]].count() + std::chrono::seconds(20).count() > now){ // If the node is alive
+                toReturn.push_back(workerPorts[workerQueue[workerIndex]]); // Add the port to the vector, corresponding to the worker
+                numReplicas--;
+            }
+        }
+
         workerIndex = (workerIndex + 1);
         if (workerIndex == workerQueue.size()) {
             workerIndex = 0; // Wrap around
         }
-        toReturn.push_back(workerPorts[workerQueue[workerIndex]]); // Add the port to the vector, corresponding to the worker
-        numReplicas--;
     }
     return toReturn;
-}
-
-void Broker::handle_isAlive() { //NOT WORKING
-    try {
-        std::string node_identity = s_recv(xsubSocket);
-        std::string message = s_recv(xsubSocket);
-
-        if (message == "IS_ALIVE") {
-            std::cout << "Received isAlive from node: " << node_identity << std::endl;
-            last_alive_times[node_identity] = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now().time_since_epoch());
-        }
-        else if (message == "updateCart") {
-            Utils::receiveEmptyFrame(xsubSocket);
-            std::string cart = s_recv(xsubSocket);
-            s_sendmore(xpubSocket, node_identity);
-            s_sendmore(xpubSocket, std::string("cartUpdate"));
-            s_sendmore(xpubSocket, std::string(""));
-            s_send(xpubSocket, cart);
-        }
-        else {
-            std::cout << "Received unknown message from node " << node_identity << ": " << message << std::endl;
-        }
-    }
-    catch (const zmq::error_t& e) {
-        std::cerr << "ZeroMQ error in handle_isAlive: " << e.what() << std::endl;
-    }
 }
 
 void Broker::check_alive_nodes() {
     while (true) {
         std::this_thread::sleep_for(std::chrono::seconds(10));  // Check every 10 seconds
 
-        std::lock_guard<std::mutex> lock(workerQueueMutex);
+        std::lock_guard lock(workerQueueMutex);
         aliveNodes = 0;
 
         for (auto it = last_alive_times.begin(); it != last_alive_times.end(); ) {
@@ -276,8 +258,11 @@ int Broker::getNextAliveNode(int workerIndex) {
         }
 
         // Check if the node gave a sign of life in the last 20 seconds
-        if (last_alive_times[workerQueue[workerIndex]].count() + std::chrono::seconds(20).count() > now) {
-            return workerIndex;
+        {
+            std::lock_guard lock(lastAliveTimesMutex);
+            if (last_alive_times[workerQueue[workerIndex]].count() + std::chrono::seconds(20).count() > now) {
+                return workerIndex;
+            }
         }
         workerIndex = (workerIndex + 1) % workerQueue.size(); // Avança para o próximo nó na fila
     }

@@ -19,10 +19,8 @@ public:
     void register_worker(const std::string& worker_identity);
     std::vector<std::string> choose_worker_and_replicas(const std::string& cartId);
 
-    void handle_isAlive();
     void check_alive_nodes();  // Periodic check for node status
     void send_isAlive_request();
-    void remove_node(const std::string& node_identity);
 
 private:
     static int port;
