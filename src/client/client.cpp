@@ -13,6 +13,11 @@ Client::Client(std::string id) : clientId(std::move(id)),
 
 }
 
+void Client::setID(const std::string &id)  {
+    clientId = id;
+    databaseHandler.setUrl("../src/client/database/" + clientId + "/shoppingCart_");
+}
+
 std::unique_ptr<zmq::socket_t> Client::connect(zmq::context_t & context) {
     //std::cout << "I: connecting to server..." << std::endl;
     auto client = std::make_unique<zmq::socket_t>(context, ZMQ_REQ);
@@ -46,7 +51,7 @@ void Client::get(const std::string& cartID) {
                 if (reply.compare(0, 12, "ShoppingCart") == 0){ //checks if first characters are ShoppingCart (As it is supposed to be, unless an error is sent)
                     ShoppingCart serverCart = Utils::parseCart(reply);
                     currentCart.merge(serverCart.getItems());
-                    std::cout << "Received Cart ID: " << currentCart.getId() << std::endl;
+                    //std::cout << "Received Cart ID: " << currentCart.getId() << std::endl;
                     saveCurrentCartToLocal();
                     retries_left = 0; // can close the socket, since we received the correct Response
                     break;

@@ -26,6 +26,12 @@ add_executable(client
         src/client/menu.cpp
 )
 
+add_executable(client2
+        src/client/client.cpp
+        src/client/main.cpp
+        src/client/menu.cpp
+)
+
 add_executable(server
         src/server/node.cpp
         src/server/main.cpp
@@ -41,8 +47,10 @@ add_executable(broker
 target_link_libraries(client PRIVATE common_sources ${ZeroMQ_LIBRARY} OpenSSL::Crypto)
 target_link_libraries(server PRIVATE common_sources ${ZeroMQ_LIBRARY} OpenSSL::Crypto)
 target_link_libraries(broker PRIVATE common_sources ${ZeroMQ_LIBRARY} OpenSSL::Crypto)
+target_link_libraries(client2 PRIVATE common_sources ${ZeroMQ_LIBRARY} OpenSSL::Crypto)
 
 # Link ZeroMQ libraries
 target_link_libraries(broker PRIVATE ${ZeroMQ_LIBRARY})
 target_link_libraries(server PRIVATE ${ZeroMQ_LIBRARY})
 target_link_libraries(client PRIVATE ${ZeroMQ_LIBRARY})
+target_link_libraries(client2 PRIVATE ${ZeroMQ_LIBRARY})

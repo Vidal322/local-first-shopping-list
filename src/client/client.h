@@ -25,6 +25,7 @@ public:
     void syncCartWithServer();
     std::string getId();
     ShoppingCart getCurrentCart();
+    void setID(const std::string& id);
 private:
     std::string clientId;
     ShoppingCart currentCart;

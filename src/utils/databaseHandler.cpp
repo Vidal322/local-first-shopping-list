@@ -12,6 +12,10 @@ void DatabaseHandler::save(const ShoppingCart &cart) const{
     }
 }
 
+void DatabaseHandler::setUrl(const std::string &url) {
+    this->url = url;
+}
+
 std::string DatabaseHandler::buildFileContent(const ShoppingCart &cart) const{
     std::ostringstream fileContent;
     fileContent << "elements:\n";
