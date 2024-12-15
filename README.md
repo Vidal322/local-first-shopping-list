@@ -75,3 +75,15 @@ and then write the number of nodes you want
 ```bash
 {number of nodes}
    ```
+
+If you want to simulate a broken connection, in the second window, instead of writing 
+```bash
+./server {number of nodes/workers you want}
+   ```
+
+Write:
+```bash
+./server {number of nodes/workers you want} {a number between 0 and (the number of nodes - 1)}
+   ```
+
+This way, the system simulates a broken node, at index argv[2] of the node list, which will froze the alive replies for 40 seconds, meaning that the broker won't choose this node for requests.
